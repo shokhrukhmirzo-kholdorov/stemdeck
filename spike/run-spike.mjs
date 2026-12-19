@@ -10,7 +10,7 @@ const browser = await chromium.launch({
 });
 const page = await browser.newPage();
 page.on('console', (m) => console.log('[page]', m.text()));
-await page.goto(`http://localhost:5199/?${query}`);
+await page.goto(`http://localhost:5199${process.env.SPIKE_PATH || "/"}?${query}`);
 await page.waitForFunction(() => window.__result, null, { timeout: 30 * 60 * 1000, polling: 1000 });
 console.log('RESULT', JSON.stringify(await page.evaluate(() => window.__result)));
 await browser.close();

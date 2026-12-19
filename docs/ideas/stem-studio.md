@@ -45,7 +45,7 @@ Foydalanuvchi brauzeri
 
 ## v0.3 natijalari (2026-12-19)
 - **fp16 tezkor rejim qilinmadi**: mos model topilmadi. `kramp` repoda fp16 fayl yo'q; `StemSplitio` fp16 WebGPU'da `std::bad_alloc` bilan yiqiladi; `monteslu/htdemucs-ft-webgpu` 4 ta model (jami ~350 MB), faqat 4 stem, STFT/iSTFT JS tomonda bo'lishi kerak.
-- **Kelajak g'oyasi: "faqat vokal" rejimi**. monteslu'ning bitta vokal modeli (~87 MB) bilan karaoke yoki a capella tez olinadi. Alohida spike kerak: JS STFT/iSTFT, maska va CPU tugunlari ro'yxati.
+- **"Faqat vokal" rejimi: tashlandi (v0.4 spike)**. monteslu'ning ft vokal modeli (87.7 MB) WebGPU'da 6 stemli modeldan tezroq emas (0.5–1.4×) va natijasi undan farq qiladi (korrelyatsiya 0.80). Tafsilotlar: `docs/spike.md`.
 - Qilindi: mashup'da takt to'ri, vaqt chizig'i va bo'laklar; Practice'da trend presetlar (Slowed + reverb, Nightcore, Sped up) va WAV eksport.
 
 ## Qilinmaydiganlar (va nega)

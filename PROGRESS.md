@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.4 g'oyalari (alohida reja kerak): "faqat vokal" rejimi (bitta ~87 MB model, spike kerak), bo'laklarni avtomatik topish (naqarot, kuplet), remix retseptlari, demo GIF.
+- v0.4 (`plans/pending/v0.4.md`): Phase 13, bo'laklarni avtomatik topish (`audio/structure`, `detectSections`). Keyin retseptlar (14), demo GIF va v0.4.0 (15).
+
+## 2026-12-19 (Phase 11, vokal modeli spike)
+- monteslu'ning `htdemucs_ft_vocals` (fp16, 87.7 MB) va 6 stemli model bir xil qo'shiqda, bo'lakma-bo'lak navbatma-navbat (WebGPU, RTX 3090) o'lchandi: `spike/vocals/`.
+- Natija: tezlik 0.28–1.44× (barqaror emas, navbatma-navbat o'lchovda 0.5–0.85×), vokallar korrelyatsiyasi 0.80 (farq SNR 4.1 dB). NaN yo'q. Chegara (≥0.9 va ≥1.5×) o'tmadi.
+- Qaror: "faqat vokal" rejimi tashlandi, Phase 12 o'tkazib yuborildi; retseptlar 6 stem ustida. STFT/iSTFT kodi `spike/vocals/` ga ko'chirildi (ilovada ishlatilmaydi). Tafsilotlar: `docs/spike.md`.
+- Tekshiruv: typecheck, vitest 55/55 (stft testi spike ichida 4/4), build.
 
 ## 2026-12-19 (Phase 10, v0.3.0)
 - README (en/uz/ru): takt to'ri, vaqt chizig'i, bo'laklar, presetlar va Practice eksporti qo'shildi.

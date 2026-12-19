@@ -5,6 +5,6 @@ const headers = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 export default defineConfig({
-  server: { port: 5199, strictPort: true, headers },
+  server: { port: 5199, strictPort: true, headers, fs: { allow: ['..'] } },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
 });
