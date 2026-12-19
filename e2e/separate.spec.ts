@@ -47,6 +47,22 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
 
   await expect(page.getByTestId('stem-row')).toHaveCount(6, { timeout: 170_000 })
   await expect(page.getByText('tone.wav')).toBeVisible()
+
+  // Practice mode reuses the separated stems through the time-stretch worklet.
+  await page.goto('./#/practice')
+  await expect(page.getByTestId('practice-ready')).toBeVisible({ timeout: 30_000 })
+  await page.getByTestId('tempo').fill('0.75')
+  await expect(page.getByText('75%')).toBeVisible()
+  await page.getByTestId('pitch').fill('-2')
+  await page.getByRole('button', { name: /play/i }).first().click()
+  await page.waitForTimeout(500)
+
+  const bar = (await page.getByTestId('loop-bar').boundingBox())!
+  await page.mouse.move(bar.x + bar.width * 0.3, bar.y + bar.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(bar.x + bar.width * 0.7, bar.y + bar.height / 2, { steps: 5 })
+  await page.mouse.up()
+  await expect(page.getByTestId('loop-range')).toHaveText(/0:01\s*–\s*0:03/)
   expect(errors).toEqual([])
   server.close()
 })

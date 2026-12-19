@@ -1,14 +1,232 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { effectiveGains } from '../audio/mix'
+import { StretchPlayer, type Loop } from '../audio/stretch'
+import { LoopBar } from '../components/practice/LoopBar'
+import { TempoPitch } from '../components/practice/TempoPitch'
+import { StemRow } from '../components/studio/StemRow'
+import { Transport } from '../components/studio/Transport'
+import { STEMS } from '../engine/constants'
+import { useSessionStore } from '../store/useSessionStore'
+
+const MIN_LOOP = 0.1
+
+type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message: string }
 
 export default function Practice() {
   const { t } = useTranslation()
+  const { fileName, stems, mix, setStem } = useSessionStore()
+  const [status, setStatus] = useState<Status>({ kind: 'loading' })
+
+  const player = useRef<StretchPlayer | null>(null)
+  const [playing, setPlaying] = useState(false)
+  const [position, setPosition] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const [rate, setRate] = useState(1)
+  const [semitones, setSemitones] = useState(0)
+  const [loop, setLoop] = useState<Loop | null>(null)
+  const markA = useRef<number | null>(null)
+
+  // Settings are read when a player is created, without recreating it on change.
+  const settings = useRef({ rate, semitones })
+  settings.current = { rate, semitones }
+
+  useEffect(() => {
+    if (!stems) return
+    let cancelled = false
+    let created: StretchPlayer | null = null
+    setStatus({ kind: 'loading' })
+    setPlaying(false)
+    setPosition(0)
+    setLoop(null)
+    markA.current = null
+    StretchPlayer.create(stems).then(
+      (p) => {
+        if (cancelled) {
+          p.dispose()
+          return
+        }
+        created = p
+        p.setRate(settings.current.rate)
+        p.setSemitones(settings.current.semitones)
+        player.current = p
+        setDuration(p.duration)
+        setStatus({ kind: 'ready' })
+      },
+      (err: unknown) => {
+        if (!cancelled) setStatus({ kind: 'error', message: err instanceof Error ? err.message : String(err) })
+      },
+    )
+    return () => {
+      cancelled = true
+      created?.dispose()
+      player.current = null
+    }
+  }, [stems])
+
+  const ready = status.kind === 'ready'
+
+  useEffect(() => {
+    const p = player.current
+    if (!p) return
+    const g = effectiveGains(mix)
+    for (const s of STEMS) p.setGain(s, g[s])
+  }, [mix, ready])
+
+  // Playhead loop. Without a loop, playback stops at the end.
+  useEffect(() => {
+    if (!playing) return
+    let id = 0
+    const tick = () => {
+      const p = player.current
+      if (!p) return
+      if (!loop && p.currentTime >= p.duration) {
+        p.pause()
+        p.seek(0)
+        setPlaying(false)
+        setPosition(0)
+        return
+      }
+      setPosition(p.currentTime)
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [playing, loop])
+
+  const toggle = useCallback(() => {
+    const p = player.current
+    if (!p) return
+    if (p.isPlaying) {
+      p.pause()
+      setPlaying(false)
+      setPosition(p.currentTime)
+    } else {
+      void p.play().then(() => setPlaying(true))
+    }
+  }, [])
+
+  const seek = useCallback((time: number) => {
+    const p = player.current
+    if (!p) return
+    p.seek(time)
+    setPosition(p.currentTime)
+  }, [])
+
+  const applyLoop = useCallback((l: Loop | null) => {
+    const p = player.current
+    if (!p) return
+    const next = l && l.end - l.start >= MIN_LOOP ? l : null
+    p.setLoop(next)
+    setLoop(next)
+    if (!next) markA.current = null
+    setPosition(p.currentTime)
+  }, [])
+
+  const setA = useCallback(() => {
+    const p = player.current
+    if (!p) return
+    const pos = p.currentTime
+    markA.current = pos
+    if (loop && loop.end - pos >= MIN_LOOP) applyLoop({ start: pos, end: loop.end })
+  }, [loop, applyLoop])
+
+  const setB = useCallback(() => {
+    const p = player.current
+    if (!p) return
+    const pos = p.currentTime
+    const start = loop?.start ?? markA.current ?? 0
+    if (pos - start >= MIN_LOOP) applyLoop({ start, end: pos })
+  }, [loop, applyLoop])
+
+  const changeRate = (r: number) => {
+    player.current?.setRate(r)
+    setRate(r)
+  }
+  const changeSemitones = (n: number) => {
+    player.current?.setSemitones(n)
+    setSemitones(n)
+  }
+
+  useEffect(() => {
+    if (!ready) return
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.isContentEditable)) return
+      if (e.code === 'Space') {
+        e.preventDefault()
+        toggle()
+      } else if (e.key === '[') {
+        setA()
+      } else if (e.key === ']') {
+        setB()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [ready, toggle, setA, setB])
+
   return (
     <section>
       <h1 className="text-2xl font-semibold">{t('practice.title')}</h1>
       <p className="mt-2 text-slate-600 dark:text-slate-400">{t('practice.lead')}</p>
-      <div className="mt-6 rounded-xl border-2 border-dashed border-slate-300 p-10 text-center text-slate-500 dark:border-slate-700">
-        {t('practice.soon')}
-      </div>
+
+      {!stems && (
+        <div className="mt-6 rounded-xl border-2 border-dashed border-slate-300 p-10 text-center dark:border-slate-700">
+          <p className="text-slate-500">{t('practice.empty')}</p>
+          <a
+            href="#/studio"
+            className="mt-4 inline-block rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+          >
+            {t('practice.toStudio')}
+          </a>
+        </div>
+      )}
+
+      {stems && status.kind === 'loading' && (
+        <p className="mt-6 text-sm text-slate-500" aria-live="polite">
+          {t('practice.loading')}
+        </p>
+      )}
+
+      {stems && status.kind === 'error' && (
+        <p role="alert" className="mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+          {t('practice.error', { message: status.message })}
+        </p>
+      )}
+
+      {stems && ready && (
+        <div className="mt-6 space-y-3" data-testid="practice-ready">
+          <p className="truncate font-medium">{fileName}</p>
+          <Transport playing={playing} position={position} duration={duration} onToggle={toggle} onSeek={seek} />
+          <TempoPitch rate={rate} semitones={semitones} onRate={changeRate} onSemitones={changeSemitones} />
+          <LoopBar
+            loop={loop}
+            position={position}
+            duration={duration}
+            onLoop={applyLoop}
+            onSetA={setA}
+            onSetB={setB}
+          />
+          {(() => {
+            const g = effectiveGains(mix)
+            return STEMS.map((s) => (
+              <StemRow
+                key={s}
+                stem={s}
+                channels={stems[s]}
+                mix={mix[s]}
+                silent={g[s] === 0}
+                duration={duration}
+                position={position}
+                loop={loop}
+                onChange={(patch) => setStem(s, patch)}
+                onSeek={seek}
+              />
+            ))
+          })()}
+        </div>
+      )}
     </section>
   )
 }

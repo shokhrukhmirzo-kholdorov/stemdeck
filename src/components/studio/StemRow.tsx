@@ -24,10 +24,11 @@ interface Props {
   position: number
   onChange: (patch: Partial<StemMix>) => void
   onSeek: (t: number) => void
-  onDownload: () => void
+  onDownload?: () => void
+  loop?: { start: number; end: number } | null
 }
 
-export function StemRow({ stem, channels, mix, silent, duration, position, onChange, onSeek, onDownload }: Props) {
+export function StemRow({ stem, channels, mix, silent, duration, position, onChange, onSeek, onDownload, loop }: Props) {
   const { t } = useTranslation()
   const canvas = useRef<HTMLCanvasElement>(null)
   const peaks = useMemo(() => computePeaks(channels, BUCKETS), [channels])
@@ -81,6 +82,7 @@ export function StemRow({ stem, channels, mix, silent, duration, position, onCha
           <button type="button" className={btn(mix.solo)} aria-pressed={mix.solo} title={t('studio.solo')} onClick={() => onChange({ solo: !mix.solo })}>
             S
           </button>
+          {onDownload && (
           <button
             type="button"
             className="ml-auto rounded-md p-1 text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800"
@@ -92,6 +94,7 @@ export function StemRow({ stem, channels, mix, silent, duration, position, onCha
               <path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />
             </svg>
           </button>
+          )}
         </div>
         <input
           type="range"
@@ -112,6 +115,12 @@ export function StemRow({ stem, channels, mix, silent, duration, position, onCha
         }}
       >
         <canvas ref={canvas} className="h-full w-full" />
+        {loop && duration > 0 && (
+          <div
+            className="pointer-events-none absolute top-0 bottom-0 bg-accent/15 ring-1 ring-accent/40 ring-inset"
+            style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }}
+          />
+        )}
         <div
           className="pointer-events-none absolute top-0 bottom-0 w-px bg-slate-900 dark:bg-white"
           style={{ left: `${duration ? (position / duration) * 100 : 0}%` }}

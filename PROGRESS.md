@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 4: Practice — Signalsmith Stretch (MIT ekanini tasdiqlash), tempo 0.5–1.5x, A–B loop, ton ±6.
+- Phase 5: v0.1 relizi — PWA, coi-serviceworker (Pages'da WASM threadlar uchun), README.uz, demo GIF, GitHub release.
+
+## 2026-12-19 (Phase 4)
+- Practice: Studio'da ajratilgan stemlar bilan mashq. Tempo 0.5–1.5x (ton o'zgarmaydi), ton ±6 yarim ton, A–B loop (polosada sudrab tanlash yoki [ va ] tugmalari), stem mute/solo/ovoz saqlanadi, Space — ijro/pauza.
+- Dvigatel: Signalsmith Stretch 1.3.2 (MIT) AudioWorklet; bitta 12 kanalli tugun hamma stemni sinxron cho'zadi, keyin har stem o'z GainNode'iga ajratiladi. Yangi: `audio/stretch`, `components/practice/{TempoPitch,LoopBar}`.
+- E2E: ajratish testi Practice'gacha davom etadi (tempo, ton, ijro, loop sudrash); prod build'da worklet COEP ostida yuklanadi. Vitest 17/17, Playwright 3/3.
 
 ## 2026-12-19 (Phase 3)
 - Studio: fayl tashlash, ajratish jarayoni (bosqich, %, vaqt, bekor qilish), 6 stemli sinxron pleer (mute/solo/ovoz, to'lqin shakli), eksport: stem WAV, mix WAV, hammasi ZIP. Yangi modullar: `engine/zip`, `audio/{peaks,mix,player,format}`, `store/useSessionStore`.
