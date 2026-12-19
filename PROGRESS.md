@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.4 tugadi (`plans/archive/v0.4.md`). Keyingi reja hali tuzilmagan.
+- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 16: WASM threadlar spike). Tasdiq kutilmoqda.
 
 ## 2026-12-19 (Phase 15, v0.4.0)
 - README (en/uz/ru): Practice'da avtomatik bo'laklar va mix retseptlari, Mashup'da aniqlangan bo'lakni tanlash qo'shildi. Vokal rejimi tashlangani uchun model jadvali o'zgarmadi.
