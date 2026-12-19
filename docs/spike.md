@@ -66,3 +66,27 @@ Stemlar: drums, bass, other, vocals, guitar, piano. Gitara va pianino stemlari P
 - Vokal rejimi va Phase 12 tashlandi. Phase 13–15 davom etadi.
 - Yagona aniq foyda yuklash hajmi (87.7 MB va 285 MB). Faqat shu sababli ikkinchi modelni qo'llab-quvvatlash qiymatli emas: foydalanuvchi baribir 6 stemni xohlaydi.
 - STFT kodi `src/` dan `spike/vocals/` ga ko'chirildi (ilovada ishlatilmaydi). Kelajakda haqiqiy qo'shiqda qayta sinash uchun qoldi.
+
+# Phase 16: WASM threadlar (v0.5)
+
+## Savol
+WebGPU yo'q brauzerlarda (WASM zaxira) ko'p oqimli ORT ajratishni sezilarli tezlashtiradimi va GitHub Pages'da (COOP/COEP sarlavhalarisiz) ishlaydimi?
+
+## Ildiz sabab (avvalgi "qotib qolish")
+ORT pthread worker'larini bizning `separator.worker` skriptimizdan (`name: "em-pthread"`) ishga tushiradi va u yerda o'z `onmessage` ishlovchisini o'rnatadi. Modulimiz tanasi esa keyin `self.onmessage` ni qayta yozardi, shuning uchun oqimlar hovuzi hech qachon ishga tushmasdi. Tuzatish: `self.name` `em-pthread` bilan boshlansa, ishlovchi o'rnatilmaydi.
+
+## O'lchov (WASM majburan, 30 s sintetik stereo, 6 bo'lak, Chrome, 32 mantiqiy yadro)
+| Oqimlar | Ajratish vaqti |
+| --- | --- |
+| 1 | 65.2 s |
+| avtomatik (min(yadrolar, 8) = 8) | 17.1 s |
+
+Tezlanish 3.8×, qotib qolish yo'q. Chegara (≥2×) bajarildi.
+
+## Sarlavhasiz hosting
+- Service worker o'zi bergan barcha same-origin javoblarga `COOP: same-origin` va `COEP: credentialless` qo'shadi. Birinchi tashrifda sahifa bir marta qayta yuklanadi (sessionStorage bayrog'i takrorni to'xtatadi).
+- Sarlavhasiz statik serverda tekshirildi: qayta yuklashdan keyin `crossOriginIsolated = true`, worker ham izolyatsiyada, Hugging Face'dan modelni yuklash (Range so'rovi, 206) ishlaydi.
+- `credentialless` ni qo'llamaydigan brauzerlar (Safari) izolyatsiyasiz qoladi va avvalgidek 1 oqimda ishlaydi.
+
+## Qaror
+`numThreads = crossOriginIsolated ? min(hardwareConcurrency, 8) : 1`. WebGPU yo'li o'zgarmadi.

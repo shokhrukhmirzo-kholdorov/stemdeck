@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 16: WASM threadlar spike). Tasdiq kutilmoqda.
+- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 17: kutubxona saqlash qatlami). Tasdiq kutilmoqda.
+
+## 2026-12-19 (Phase 16, WASM threadlar)
+- Ildiz sabab: ORT pthread worker'lari (`em-pthread`) bizning worker skriptidan ishga tushadi, `self.onmessage` esa ularning ishlovchisini almashtirib, oqimlar hovuzini qotirib qo'yardi. Endi ishlovchi faqat asosiy worker'da o'rnatiladi.
+- `numThreads = crossOriginIsolated ? min(hardwareConcurrency, 8) : 1`. O'lchov (WASM, 30 s, 6 bo'lak): 1 oqim 65.2 s, 8 oqim 17.1 s (3.8×). Natija `docs/spike.md` da.
+- Service worker o'z javoblariga COOP same-origin va COEP credentialless qo'shadi; birinchi tashrifda bitta qayta yuklash (sessionStorage bayrog'i). Sarlavhasiz serverda tekshirildi: sahifa va worker izolyatsiyada, Hugging Face'dan model yuklanadi. Safari 1 oqimda qoladi.
+- Tekshiruv: typecheck, vitest 69/69, build, Playwright 6/6.
 
 ## 2026-12-19 (Phase 15, v0.4.0)
 - README (en/uz/ru): Practice'da avtomatik bo'laklar va mix retseptlari, Mashup'da aniqlangan bo'lakni tanlash qo'shildi. Vokal rejimi tashlangani uchun model jadvali o'zgarmadi.

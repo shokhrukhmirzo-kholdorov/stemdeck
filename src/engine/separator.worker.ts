@@ -19,9 +19,8 @@ async function hasWebGpu(): Promise<boolean> {
 }
 
 async function createSession(model: ArrayBuffer): Promise<ort.InferenceSession> {
-  // In the bundled build ORT's pthread workers would start this script instead of their own entry and hang,
-  // so the WASM side stays single-threaded. WebGPU does the heavy work and does not need threads.
-  ort.env.wasm.numThreads = 1;
+  // Threads need SharedArrayBuffer, which only a cross-origin isolated page has.
+  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(navigator.hardwareConcurrency || 1, 8) : 1;
   if (await hasWebGpu()) {
     try {
       const s = await ort.InferenceSession.create(model, {
@@ -70,9 +69,13 @@ async function separate({ left, right, modelUrl }: SeparateRequest): Promise<voi
   post({ type: 'done', channels }, channels.map((ch) => ch.buffer));
 }
 
-self.onmessage = (e: MessageEvent<SeparateRequest>) => {
-  if (e.data?.type !== 'separate') return;
-  separate(e.data).catch((err: unknown) =>
-    post({ type: 'error', message: err instanceof Error ? err.message : String(err) }),
-  );
-};
+// ORT starts its pthread workers from this same script (worker name "em-pthread") and installs its own
+// message handler there. Ours must not replace it, or the thread pool never starts.
+if (!self.name.startsWith('em-pthread')) {
+  self.onmessage = (e: MessageEvent<SeparateRequest>) => {
+    if (e.data?.type !== 'separate') return;
+    separate(e.data).catch((err: unknown) =>
+      post({ type: 'error', message: err instanceof Error ? err.message : String(err) }),
+    );
+  };
+}

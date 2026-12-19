@@ -49,6 +49,17 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+// GitHub Pages cannot send COOP/COEP, so the worker adds them. A cross-origin isolated page
+// gets SharedArrayBuffer, which the multi-threaded WASM backend needs. "credentialless" keeps
+// cross-origin fetches without CORP headers (the model download) working.
+function isolate(res) {
+  if (!res || res.status === 0) return res;
+  const headers = new Headers(res.headers);
+  headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+  headers.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
@@ -60,7 +71,8 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE).then((c) => c.put('./', copy));
           return res;
         })
-        .catch(() => caches.match('./')),
+        .catch(() => caches.match('./'))
+        .then(isolate),
     );
     return;
   }
@@ -74,7 +86,7 @@ self.addEventListener('fetch', (e) => {
         }
         return res;
       }),
-    ),
+    ).then(isolate),
   );
 });
 `
