@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 17: kutubxona saqlash qatlami). Tasdiq kutilmoqda.
+- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 18: kutubxona interfeysi). Tasdiq kutilmoqda.
+
+## 2026-12-19 (Phase 17, kutubxona saqlash qatlami)
+- `engine/pcm16`: Float32 ↔ Int16 (wav.ts bilan bir xil xaritalash, kesish, NaN → 0), stereo planar kodlash; noto'g'ri hajm rad etiladi. Qaytish xatosi ≤ 1/32768.
+- `engine/library`: OPFS'da `songs/<id>/<stem>.pcm` + `meta.json` (avval stemlar, oxirida meta, shuning uchun chala papka ro'yxatga chiqmaydi). `list` (yangisi birinchi), `save`, `load`, `remove`, `usage`; xatolar `LibraryError` kodlari bilan (`quota`, `write`, `missing`, `unsupported`), yozish xatosida papka tozalanadi. Meta'ga `frames` qo'shildi.
+- Testlar: pcm16 (4), library xotiradagi papka bilan (7); `e2e/library.spec.ts` haqiqiy OPFS'da saqlash, yuklash, solishtirish va o'chirishni tekshiradi (engine modullari `page.route` orqali joyida transpilyatsiya qilinadi, ilovaga debug kodi tushmaydi).
+- Tekshiruv: typecheck, vitest 80/80, build, Playwright 7/7.
 
 ## 2026-12-19 (Phase 16, WASM threadlar)
 - Ildiz sabab: ORT pthread worker'lari (`em-pthread`) bizning worker skriptidan ishga tushadi, `self.onmessage` esa ularning ishlovchisini almashtirib, oqimlar hovuzini qotirib qo'yardi. Endi ishlovchi faqat asosiy worker'da o'rnatiladi.
