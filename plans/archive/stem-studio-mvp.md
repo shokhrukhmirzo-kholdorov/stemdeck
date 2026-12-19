@@ -115,6 +115,10 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | Pozitsiya | "Practice & mashup studio", ajratish faqat dvigatel | Brauzerda splitterlar allaqachon bor |
 | Tillar | en (standart) + uz + ru | Star uchun inglizcha, qo'shimcha auditoriya uchun uz/ru |
 | Litsenziya / git | MIT; repo github.com/shokhrukhmirzo-kholdorov/stemdeck API orqali ochildi; commitlar noreply email bilan | gh CLI yo'q; push'ni foydalanuvchi topshirdi |
+| coi-serviceworker | Qo'shilmadi | ORT `numThreads = 1` (Phase 3), SharedArrayBuffer kerak emas; WebGPU izolyatsiyasiz ishlaydi |
+| PWA | O'z `sw.js` (vite plagin, `sw-plugin.ts`), kesh nomi build hash'i bilan | Qo'shimcha bog'liqliksiz; model Cache Storage'da alohida saqlanadi |
+| E2E va SW | Playwright'da SW standart bloklangan, faqat `pwa.spec.ts` yoqadi | Boshqa testlar keshdan eski build olmasin |
+| Demo GIF | `scripts/make-demo-gif.mjs`: sintetik kuy, Playwright kadrlari, gifenc + pngjs (MIT, dev) | Mualliflik huquqi yo'q, qayta yaratiladi |
 
 ## Hali aniqlanmagan
 - Phase 0: WASM fallback mumkinmi (WebGPU'siz brauzerlar uchun)
@@ -134,5 +138,10 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | 2 Dvigatel | bajarildi (birlik testlari; worker e2e Phase 3 da tasdiqlandi) |
 | 3 Studio | bajarildi: 6 stem pleer, WAV/ZIP eksport, ajratish e2e (lokal model) |
 | 4 Practice | bajarildi: Signalsmith Stretch (MIT), tempo/ton/A–B loop, e2e |
-| 5 Reliz v0.1 | kutilmoqda |
+| 5 Reliz v0.1 | bajarildi: PWA (offline), README en/uz/ru + demo GIF + sxema, v0.1.0 reliz |
 | 6 Mashup | tuman (v0.2) |
+
+## Bajarilish yozuvi (2026-12-19)
+- Phase 0–5 bajarildi, v0.1.0 relizi chiqdi. Phase 6 (Mashup) alohida reja sifatida qoladi.
+- Rejadan chetlanishlar: coi-serviceworker kerak bo'lmadi (`numThreads = 1`); PWA o'z plaginimiz bilan qilindi.
+- Tekshiruv: `npm run typecheck`, vitest 17/17, `npm run build`, Playwright 5/5 (smoke 3 tilda, PWA offline, lokal model bilan ajratish va Practice).

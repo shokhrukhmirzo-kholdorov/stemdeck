@@ -1,28 +1,64 @@
 # StemDeck
 
-**Split any song into stems in your browser, then practice and mash up.**
+**English** · [O'zbekcha](README.uz.md) · [Русский](README.ru.md)
+
+**Split any song into stems in your browser, then practice with them.**
 No server, no upload, no account. Free and open source (MIT).
 
-**Live:** https://shokhrukhmirzo-kholdorov.github.io/stemdeck/
+**Try it:** https://shokhrukhmirzo-kholdorov.github.io/stemdeck/
 
-> Work in progress: v0.1 is being built. See [PROGRESS.md](PROGRESS.md).
+![StemDeck demo: a song is split into 6 stems, then slowed down, transposed and looped in Practice](docs/demo.gif)
+
+<sub>The demo uses a short synthetic tune made for it, not a copyrighted song.</sub>
 
 ## What it does
 
-- **Studio**: drop an audio file you own and get 6 stems (drums, bass, vocals, guitar, piano, other) with the open [HTDemucs](https://github.com/facebookresearch/demucs) model, running on your GPU through WebGPU.
-- **Practice**: slow down, loop and transpose a stem without changing its pitch or tempo.
-- **Mashup** (planned for v0.2).
+- **Studio**: drop an audio file you own and get 6 stems (drums, bass, vocals, guitar, piano, other) with the open [HTDemucs](https://github.com/facebookresearch/demucs) model. Mute, solo and mix them, then download each stem as WAV, the mix, or everything as a ZIP.
+- **Practice**: slow a song down to 50% or speed it up to 150% without changing its pitch, transpose it by up to ±6 semitones, and loop any section (drag across the bar, or press `[` and `]`).
+- **Works offline**: install it as an app (PWA). After the first visit the app and the model stay on your device.
+- **Three languages**: English, Uzbek, Russian.
+- **Mashup**: planned for v0.2.
 
-Your audio never leaves your device. Only use audio you have the rights to.
+## How it works, and why it costs nothing
+
+```mermaid
+flowchart LR
+    A["Your audio file"] --> B["Your browser"]
+    M["Hugging Face<br/>model, 285 MB<br/>downloaded once"] --> B
+    G["GitHub Pages<br/>static app"] --> B
+    B --> C["Your GPU via WebGPU<br/>(CPU fallback)"]
+    C --> D["6 stems,<br/>on your device"]
+```
+
+1. GitHub Pages serves the app as static files. Hosting is free and there is no backend.
+2. The first time you separate a song, your browser downloads the model from Hugging Face once and keeps it in its cache.
+3. Your own GPU does the work through WebGPU: on an RTX 3090 a 4-minute song takes about 17 seconds. Without WebGPU it falls back to the CPU (WebAssembly), which is several times slower.
+4. Your audio never leaves your device. Nobody pays for servers or API calls, so the project can stay free.
+
+Only use audio you have the rights to.
+
+## Browser support
+
+| Browser | Separation |
+| --- | --- |
+| Chrome / Edge 113+ (desktop) | Fast (WebGPU) |
+| Other browsers | Works, slower (WebAssembly) |
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev
+npm run dev        # http://localhost:5173
+npm test           # unit tests
+npm run build
+npm run test:e2e   # Playwright smoke tests
 ```
 
 Windows: double-click `dev.bat`.
+
+## Tech
+
+Vite, React 19, TypeScript, Tailwind CSS, [onnxruntime-web](https://github.com/microsoft/onnxruntime) (WebGPU), [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch) for time-stretching and pitch shifting, i18next.
 
 ## License
 

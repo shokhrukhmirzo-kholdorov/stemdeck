@@ -8,6 +8,8 @@ export default defineConfig({
     // Local: system Chrome (no bundled browser). CI: installed chromium.
     channel: process.env.CI ? undefined : 'chrome',
     headless: true,
+    // The app SW could bypass page.route mocks; pwa.spec.ts opts back in.
+    serviceWorkers: 'block',
   },
   webServer: {
     command: 'npm run build && npx vite preview --port 4173 --strictPort',

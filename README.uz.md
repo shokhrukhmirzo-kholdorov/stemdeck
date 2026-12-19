@@ -1,0 +1,65 @@
+# StemDeck
+
+[English](README.md) · **O'zbekcha** · [Русский](README.ru.md)
+
+**Istalgan qo'shiqni brauzerning o'zida stemlarga ajrating va ular bilan mashq qiling.**
+Server yo'q, fayl hech qayerga yuklanmaydi, akkaunt kerak emas. Bepul va ochiq manbali (MIT).
+
+**Sinab ko'ring:** https://shokhrukhmirzo-kholdorov.github.io/stemdeck/
+
+![StemDeck namoyishi: qo'shiq 6 ta stemga ajratiladi, keyin Practice'da sekinlashtiriladi, toni o'zgartiriladi va takrorlanadi](docs/demo.gif)
+
+<sub>Namoyishda shu maqsadda yaratilgan qisqa sintetik kuy ishlatilgan, mualliflik huquqi bor qo'shiq emas.</sub>
+
+## Imkoniyatlar
+
+- **Studio**: o'zingizga tegishli audio faylni tashlang va ochiq [HTDemucs](https://github.com/facebookresearch/demucs) modeli yordamida 6 ta stem oling: drums, bass, vocals, guitar, piano, other. Ularni o'chirish, yakka eshitish va aralashtirish mumkin; har bir stemni WAV, umumiy miksni yoki hammasini ZIP qilib yuklab olasiz.
+- **Practice**: qo'shiqni tonini o'zgartirmasdan 50% gacha sekinlashtiring yoki 150% gacha tezlashtiring, tonini ±6 yarim tongacha suring, istalgan bo'lakni takrorlang (polosada sichqoncha bilan tortib yoki `[` va `]` tugmalari bilan).
+- **Internetsiz ishlaydi**: ilova sifatida o'rnatiladi (PWA). Birinchi tashrifdan keyin ilova ham, model ham qurilmangizda qoladi.
+- **Uch til**: ingliz, o'zbek, rus.
+- **Mashup**: v0.2 da rejalashtirilgan.
+
+## Qanday ishlaydi va nega bepul
+
+```mermaid
+flowchart LR
+    A["Sizning audio faylingiz"] --> B["Sizning brauzeringiz"]
+    M["Hugging Face<br/>model, 285 MB<br/>bir marta yuklanadi"] --> B
+    G["GitHub Pages<br/>statik ilova"] --> B
+    B --> C["WebGPU orqali GPU<br/>(zaxira: CPU)"]
+    C --> D["6 ta stem,<br/>qurilmangizda"]
+```
+
+1. Ilovani GitHub Pages statik fayllar sifatida beradi. Hosting bepul, backend yo'q.
+2. Birinchi marta qo'shiq ajratganingizda brauzer modelni Hugging Face'dan bir marta yuklab oladi va keshda saqlaydi.
+3. Hisobni WebGPU orqali sizning GPU'ingiz bajaradi: RTX 3090 da 4 daqiqalik qo'shiq taxminan 17 soniyada ajraladi. WebGPU bo'lmasa, CPU'da (WebAssembly) ishlaydi, bu bir necha barobar sekinroq.
+4. Audio faylingiz qurilmangizdan chiqmaydi. Server yoki API uchun hech kim pul to'lamaydi, shuning uchun loyiha bepul qoladi.
+
+Faqat o'zingiz huquqiga ega bo'lgan audiodan foydalaning.
+
+## Brauzerlar
+
+| Brauzer | Ajratish |
+| --- | --- |
+| Chrome / Edge 113+ (kompyuter) | Tez (WebGPU) |
+| Boshqa brauzerlar | Ishlaydi, sekinroq (WebAssembly) |
+
+## Lokal ishga tushirish
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit testlar
+npm run build
+npm run test:e2e   # Playwright smoke testlar
+```
+
+Windows: `dev.bat` faylini ikki marta bosing.
+
+## Texnologiyalar
+
+Vite, React 19, TypeScript, Tailwind CSS, [onnxruntime-web](https://github.com/microsoft/onnxruntime) (WebGPU), tempo va tonni o'zgartirish uchun [Signalsmith Stretch](https://github.com/Signalsmith-Audio/signalsmith-stretch), i18next.
+
+## Litsenziya
+
+MIT. Ajratish modeli: [kramp/htdemucs-6s-webgpu-onnx](https://huggingface.co/kramp/htdemucs-6s-webgpu-onnx) (MIT), Meta'ning HTDemucs modelining ONNX eksporti.

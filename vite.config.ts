@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { serviceWorker } from './sw-plugin.ts'
 
 // COOP/COEP: WASM threads (SharedArrayBuffer) need crossOriginIsolated.
 const isolation = {
@@ -12,7 +13,7 @@ const isolation = {
 export default defineConfig({
   // Relative base + hash routing: works on any GitHub Pages path.
   base: './',
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), serviceWorker()],
   optimizeDeps: { exclude: ['onnxruntime-web'] },
   worker: { format: 'es' },
   server: { port: 5173, headers: isolation },

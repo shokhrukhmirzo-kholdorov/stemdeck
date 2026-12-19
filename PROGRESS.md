@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 5: v0.1 relizi — PWA, coi-serviceworker (Pages'da WASM threadlar uchun), README.uz, demo GIF, GitHub release.
+- Phase 6: Mashup (v0.2), alohida reja kerak: ikki qo'shiq stemlarini BPM/tonga moslab birlashtirish.
+
+## 2026-12-19 (Phase 5, v0.1.0)
+- PWA: manifest, ikonalar (`scripts/make-icons.mjs`), o'z service worker'imiz (`sw-plugin.ts`, build hash'li kesh); ilova internetsiz qayta ochiladi, Practice ishlaydi.
+- README en/uz/ru: demo GIF (`docs/demo.gif`, `scripts/make-demo-gif.mjs` sintetik kuy bilan yaratadi), "qanday ishlaydi / xarajat 0" mermaid sxemasi.
+- coi-serviceworker kerak emas: ORT `numThreads = 1`. Versiya 0.1.0, reja arxivlandi.
+- Tekshiruv: typecheck, vitest 17/17, build, Playwright 5/5.
 
 ## 2026-12-19 (Phase 4)
 - Practice: Studio'da ajratilgan stemlar bilan mashq. Tempo 0.5–1.5x (ton o'zgarmaydi), ton ±6 yarim ton, A–B loop (polosada sudrab tanlash yoki [ va ] tugmalari), stem mute/solo/ovoz saqlanadi, Space — ijro/pauza.
@@ -21,4 +27,4 @@
 - Phase 1.1: ilova skeleti — Vite + React 19 + TS strict + Tailwind v4 + zustand + i18next (en/uz/ru), hash routing, qorong'i/yorug' mavzu. `tsc` va `build` xatosiz, Playwright smoke 2/2.
 - GitHub Actions: typecheck, test, build, e2e, Pages deploy.
 - Phase 0 spike: `kramp/htdemucs-6s-webgpu-onnx` tanlandi. RTX 3090'da 4 daqiqalik qo'shiq 16.7 s (14x realtime), WASM ~1.7x realtime. Batafsil: `docs/spike.md`.
-- G'oya (`docs/ideas/stem-studio.md`) va reja (`plans/pending/stem-studio-mvp.md`) tasdiqlandi.
+- G'oya (`docs/ideas/stem-studio.md`) va reja (`plans/archive/stem-studio-mvp.md`) tasdiqlandi.
