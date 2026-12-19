@@ -1,0 +1,52 @@
+import { createReadStream, existsSync, statSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
+import { resolve } from 'node:path'
+import { expect, test } from '@playwright/test'
+import { encodeWav } from '../src/engine/wav'
+import { MODEL_URL } from '../src/engine/constants'
+
+// Full separation needs the 285 MB model locally (gitignored); skipped elsewhere, e.g. CI.
+const MODEL = resolve('spike/public/models/htdemucs_6s.onnx')
+
+
+test('a dropped file is split into six playable stems', async ({ page }) => {
+  test.skip(!existsSync(MODEL), 'local model file not found')
+  test.setTimeout(180_000)
+
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  // CDP cannot carry a 285 MB body, so a local server streams it and the request is redirected there.
+  const server = createServer((_req, res) => {
+    res.writeHead(200, {
+      'Content-Type': 'application/octet-stream',
+      'Content-Length': statSync(MODEL).size,
+      'Access-Control-Allow-Origin': '*',
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    })
+    createReadStream(MODEL).pipe(res)
+  })
+  await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
+  const local = `http://127.0.0.1:${(server.address() as AddressInfo).port}/model.onnx`
+  await page.route(MODEL_URL, (route) =>
+    route.fulfill({ status: 302, headers: { Location: local, 'Access-Control-Allow-Origin': '*' } }),
+  )
+
+  const rate = 44100
+  const n = rate * 5
+  const l = new Float32Array(n)
+  const r = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    l[i] = 0.3 * Math.sin((2 * Math.PI * 220 * i) / rate)
+    r[i] = 0.3 * Math.sin((2 * Math.PI * 330 * i) / rate)
+  }
+  const wav = Buffer.from(encodeWav([l, r], rate))
+
+  await page.goto('./#/studio')
+  await page.getByTestId('file-input').setInputFiles({ name: 'tone.wav', mimeType: 'audio/wav', buffer: wav })
+
+  await expect(page.getByTestId('stem-row')).toHaveCount(6, { timeout: 170_000 })
+  await expect(page.getByText('tone.wav')).toBeVisible()
+  expect(errors).toEqual([])
+  server.close()
+})

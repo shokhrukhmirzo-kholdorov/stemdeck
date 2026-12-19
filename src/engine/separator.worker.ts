@@ -19,6 +19,9 @@ async function hasWebGpu(): Promise<boolean> {
 }
 
 async function createSession(model: ArrayBuffer): Promise<ort.InferenceSession> {
+  // In the bundled build ORT's pthread workers would start this script instead of their own entry and hang,
+  // so the WASM side stays single-threaded. WebGPU does the heavy work and does not need threads.
+  ort.env.wasm.numThreads = 1;
   if (await hasWebGpu()) {
     try {
       const s = await ort.InferenceSession.create(model, {
@@ -31,7 +34,6 @@ async function createSession(model: ArrayBuffer): Promise<ort.InferenceSession> 
       // fall through to WASM
     }
   }
-  ort.env.wasm.numThreads = self.crossOriginIsolated ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
   const s = await ort.InferenceSession.create(model, {
     executionProviders: ['wasm'],
     graphOptimizationLevel: 'all',

@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 3: Studio sahifasi (DropZone, 6 stem pleer, WAV/ZIP eksport) va ajratishning e2e testi.
+- Phase 4: Practice — Signalsmith Stretch (MIT ekanini tasdiqlash), tempo 0.5–1.5x, A–B loop, ton ±6.
+
+## 2026-12-19 (Phase 3)
+- Studio: fayl tashlash, ajratish jarayoni (bosqich, %, vaqt, bekor qilish), 6 stemli sinxron pleer (mute/solo/ovoz, to'lqin shakli), eksport: stem WAV, mix WAV, hammasi ZIP. Yangi modullar: `engine/zip`, `audio/{peaks,mix,player,format}`, `store/useSessionStore`.
+- Tuzatish: bundle qilingan worker'da ORT WASM threadlari osilib qolardi (pthread worker bizning skriptimizni ishga tushiradi), endi `numThreads = 1`. WebGPU bunga bog'liq emas.
+- E2E: `e2e/separate.spec.ts` lokal model bilan 5 s faylni 6 stemga ajratadi (~4 s, WebGPU); model yo'q joyda (CI) o'tkazib yuboriladi. Vitest 17/17, Playwright 3/3.
 
 ## 2026-12-19 (repo)
 - Public repo ochildi: https://github.com/shokhrukhmirzo-kholdorov/stemdeck, Pages yoqildi, CI yashil, sayt jonli.

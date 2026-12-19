@@ -64,7 +64,7 @@ Fayllar: `src/engine/decode.ts`, `src/engine/chunk.ts`, `src/engine/separator.wo
 Tasdiqlanadi: fayl yuklanadi, ajratiladi, mix qilinadi va export qilinadi. Hammasi bitta oqimda ishlaydi.
 Fayllar: `src/components/{Header,DropZone,Transport,StemRow,ExportMenu}.tsx`, `src/audio/player.ts`, `src/pages/Studio.tsx`
 
-#### Step 3.1: Sinxron 4 stemli pleer (Hajm: M)
+#### Step 3.1: Sinxron 6 stemli pleer (Hajm: M)
 - Qabul mezonlari: play/pause/seek; har bir stem uchun volume, mute, solo; stemlar sinxron qoladi
 - Tekshiruv: Playwright smoke + qo'lda tinglash
 - Bog'liqlik: 2.2
@@ -131,8 +131,8 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | --- | --- |
 | 0 Spike | bajarildi (docs/spike.md) |
 | 1 Skelet | bajarildi: repo public, Pages jonli (shokhrukhmirzo-kholdorov.github.io/stemdeck), CI yashil |
-| 2 Dvigatel | bajarildi (birlik testlari; worker e2e Phase 3 da) |
-| 3 Studio | kutilmoqda |
+| 2 Dvigatel | bajarildi (birlik testlari; worker e2e Phase 3 da tasdiqlandi) |
+| 3 Studio | bajarildi: 6 stem pleer, WAV/ZIP eksport, ajratish e2e (lokal model) |
 | 4 Practice | kutilmoqda |
 | 5 Reliz v0.1 | kutilmoqda |
 | 6 Mashup | tuman (v0.2) |
