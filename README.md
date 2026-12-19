@@ -3,6 +3,8 @@
 **Split any song into stems in your browser, then practice and mash up.**
 No server, no upload, no account. Free and open source (MIT).
 
+**Live:** https://shokhrukhmirzo-kholdorov.github.io/stemdeck/
+
 > Work in progress: v0.1 is being built. See [PROGRESS.md](PROGRESS.md).
 
 ## What it does

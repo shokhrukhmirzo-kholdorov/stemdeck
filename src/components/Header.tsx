@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, PAGES, useAppStore } from '../store/useAppStore'
 import type { Lang } from '../store/useAppStore'
 
-const REPO_URL = 'https://github.com/'
+const REPO_URL = 'https://github.com/shokhrukhmirzo-kholdorov/stemdeck'
 
 export function Header() {
   const { t } = useTranslation()
