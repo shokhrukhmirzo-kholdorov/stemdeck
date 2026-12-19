@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PRESETS, presetFor, type PresetId } from '../audio/effects'
+import { baseName, downloadBlob } from '../audio/format'
 import { effectiveGains } from '../audio/mix'
+import { renderPractice } from '../audio/practice-export'
 import { StretchPlayer, type Loop } from '../audio/stretch'
 import { LoopBar } from '../components/practice/LoopBar'
+import { Presets } from '../components/practice/Presets'
 import { TempoPitch } from '../components/practice/TempoPitch'
 import { StemRow } from '../components/studio/StemRow'
 import { Transport } from '../components/studio/Transport'
-import { STEMS } from '../engine/constants'
+import { SAMPLE_RATE, STEMS } from '../engine/constants'
+import { encodeWav } from '../engine/wav'
 import { useSessionStore } from '../store/useSessionStore'
 
 const MIN_LOOP = 0.1
@@ -24,12 +29,15 @@ export default function Practice() {
   const [duration, setDuration] = useState(0)
   const [rate, setRate] = useState(1)
   const [semitones, setSemitones] = useState(0)
+  const [reverb, setReverb] = useState(0)
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
   const [loop, setLoop] = useState<Loop | null>(null)
   const markA = useRef<number | null>(null)
 
   // Settings are read when a player is created, without recreating it on change.
-  const settings = useRef({ rate, semitones })
-  settings.current = { rate, semitones }
+  const settings = useRef({ rate, semitones, reverb })
+  settings.current = { rate, semitones, reverb }
 
   useEffect(() => {
     if (!stems) return
@@ -49,6 +57,7 @@ export default function Practice() {
         created = p
         p.setRate(settings.current.rate)
         p.setSemitones(settings.current.semitones)
+        p.setReverb(settings.current.reverb, true)
         player.current = p
         setDuration(p.duration)
         setStatus({ kind: 'ready' })
@@ -147,6 +156,32 @@ export default function Practice() {
     player.current?.setSemitones(n)
     setSemitones(n)
   }
+  const changeReverb = (m: number) => {
+    player.current?.setReverb(m)
+    setReverb(m)
+  }
+  const preset = presetFor(rate, semitones, reverb)
+  const applyPreset = (id: PresetId) => {
+    const p = PRESETS[id]
+    changeRate(p.rate)
+    changeSemitones(p.semitones)
+    changeReverb(p.reverb)
+  }
+
+  const exportWav = async () => {
+    if (!stems) return
+    setExporting(true)
+    setExportError(null)
+    try {
+      const [l, r] = await renderPractice({ stems, gains: effectiveGains(mix), rate, semitones, reverb, loop })
+      const blob = new Blob([encodeWav([l, r], SAMPLE_RATE)], { type: 'audio/wav' })
+      downloadBlob(blob, `${baseName(fileName || 'stemdeck')}-${preset}.wav`)
+    } catch (e) {
+      setExportError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setExporting(false)
+    }
+  }
 
   useEffect(() => {
     if (!ready) return
@@ -200,6 +235,19 @@ export default function Practice() {
           <p className="truncate font-medium">{fileName}</p>
           <Transport playing={playing} position={position} duration={duration} onToggle={toggle} onSeek={seek} />
           <TempoPitch rate={rate} semitones={semitones} onRate={changeRate} onSemitones={changeSemitones} />
+          <Presets
+            preset={preset}
+            reverb={reverb}
+            exporting={exporting}
+            onPreset={applyPreset}
+            onReverb={changeReverb}
+            onExport={() => void exportWav()}
+          />
+          {exportError && (
+            <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+              {t('practice.error', { message: exportError })}
+            </p>
+          )}
           <LoopBar
             loop={loop}
             position={position}

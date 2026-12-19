@@ -54,6 +54,12 @@ export const en = {
     clearLoop: 'Clear loop',
     loopOff: 'No loop',
     loopHint: 'Drag across the bar to pick a section, or press [ and ] to set its start and end.',
+    presets: 'Presets',
+    preset: { original: 'Original', slowed: 'Slowed + reverb', nightcore: 'Nightcore', spedup: 'Sped up' },
+    presetCustom: 'Custom settings',
+    reverb: 'Reverb',
+    export: 'Download WAV',
+    exporting: 'Rendering…',
   },
   mashup: {
     title: 'Mashup',

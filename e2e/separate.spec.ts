@@ -64,6 +64,15 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
   await page.mouse.up()
   await expect(page.getByTestId('loop-range')).toHaveText(/0:01\s*–\s*0:03/)
 
+  // Export renders the loop through the same stretch + pitch chain offline.
+  const practiceDownload = page.waitForEvent('download')
+  await page.getByTestId('practice-export').click()
+  const practiceFile = await practiceDownload
+  expect(practiceFile.suggestedFilename()).toBe('tone-custom.wav')
+  const seconds = (statSync(await practiceFile.path()).size - 44) / 4 / 44100
+  expect(seconds).toBeGreaterThan(1)
+  expect(seconds).toBeLessThan(4)
+
   // Mashup: song A comes from the Studio, song B is separated in place.
   await page.goto('./#/mashup')
   await page.getByTestId('slot-a').getByRole('button', { name: 'Use the song from the Studio' }).click()

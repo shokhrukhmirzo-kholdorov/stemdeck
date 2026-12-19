@@ -1,5 +1,6 @@
 import SignalsmithStretch, { type StretchNode } from 'signalsmith-stretch';
 import { SAMPLE_RATE, STEMS, type StemName } from '../engine/constants';
+import { createImpulse } from './effects';
 
 export const RATE_MIN = 0.5;
 export const RATE_MAX = 1.5;
@@ -30,6 +31,10 @@ export class StretchPlayer {
   private readonly node: StretchNode;
   private readonly gains: Record<StemName, GainNode>;
   private readonly master: GainNode;
+  private readonly dry: GainNode;
+  private readonly out: AudioNode;
+  private wet: GainNode | null = null;
+  private reverb: ConvolverNode | null = null;
   private readonly ownsCtx: boolean;
   private playing = false;
   private rate = 1;
@@ -45,7 +50,10 @@ export class StretchPlayer {
     this.duration = duration;
     this.ownsCtx = !opts.ctx;
     const master = ctx.createGain();
-    master.connect(opts.destination ?? ctx.destination);
+    this.out = opts.destination ?? ctx.destination;
+    this.dry = ctx.createGain();
+    master.connect(this.dry);
+    this.dry.connect(this.out);
     this.master = master;
     const splitter = ctx.createChannelSplitter(STEMS.length * 2);
     node.connect(splitter);
@@ -129,7 +137,7 @@ export class StretchPlayer {
   }
 
   setSemitones(semitones: number): void {
-    this.semitones = clamp(Math.round(semitones), -SEMITONES_MAX, SEMITONES_MAX);
+    this.semitones = clamp(Math.round(semitones * 10) / 10, -SEMITONES_MAX, SEMITONES_MAX);
     void this.node.schedule({ semitones: this.semitones });
   }
 
@@ -160,10 +168,39 @@ export class StretchPlayer {
     else g.setTargetAtTime(value, this.ctx.currentTime, 0.01);
   }
 
+  /**
+   * Reverb amount 0..1 (synthetic room). The convolver is only built the
+   * first time reverb is turned on, so players without it cost nothing.
+   */
+  setReverb(mix: number, immediate = false): void {
+    const m = clamp(mix, 0, 1);
+    if (!this.wet) {
+      if (m === 0) return;
+      const conv = this.ctx.createConvolver();
+      conv.buffer = createImpulse(this.ctx);
+      const wet = this.ctx.createGain();
+      wet.gain.value = 0;
+      this.master.connect(conv);
+      conv.connect(wet);
+      wet.connect(this.out);
+      this.reverb = conv;
+      this.wet = wet;
+    }
+    const set = (p: AudioParam, v: number) => {
+      if (immediate) p.value = v;
+      else p.setTargetAtTime(v, this.ctx.currentTime, 0.02);
+    };
+    set(this.wet.gain, m);
+    set(this.dry.gain, 1 - m * 0.4);
+  }
+
   dispose(): void {
     this.playing = false;
     this.node.disconnect();
     this.master.disconnect();
+    this.dry.disconnect();
+    this.reverb?.disconnect();
+    this.wet?.disconnect();
     if (this.ownsCtx && this.ctx instanceof AudioContext) void this.ctx.close();
   }
 

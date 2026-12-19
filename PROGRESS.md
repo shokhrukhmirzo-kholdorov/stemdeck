@@ -3,6 +3,12 @@
 ## Keyingi navbat
 - v0.3 g'oyalari (alohida reja kerak): fp16 tezkor rejim, mashup'da bir nechta bo'lak (sektsiya) tanlash, vaqt chizig'ida taktlar.
 
+## 2026-12-19 (Phase 9, trend presetlar)
+- `audio/effects`: presetlar (Asl, Slowed + reverb 0.85× −2.8 st 35%, Nightcore 1.25× +3.9 st, Sped up 1.15× +2.4 st), `presetFor` (qo'lda o'zgarsa "custom"), deterministik reverb impulsi (2.5 s, seed).
+- `StretchPlayer`: reverb (ConvolverNode, wet/dry), ixtiyoriy chiqish tuguni; ton qadami 0.1.
+- Practice: presetlar paneli, reverb slayderi, WAV eksport (`audio/practice-export`, OfflineAudioContext; loop bo'lsa faqat oraliq). Fayl nomi `<qo'shiq>-<preset>.wav`.
+- Tekshiruv: typecheck, vitest 55/55, build, Playwright 6/6 (eksport fayli va uzunligi ≈ oraliq / tezlik).
+
 ## 2026-12-19 (Phase 8, mashup bo'laklari)
 - `audio/timeline`: takt vaqtlari, piksel ↔ vaqt, taktga yopishish, `offsetForBars`, `sectionRange` (12 ta test).
 - Mashup: vaqt chizig'i (`components/mashup/Timeline`): ikki to'lqin shakli va takt chiziqlari; A sudraladi va taktga yopishadi (Shift — erkin), klaviatura ±zarb, bosib joyga o'tish.

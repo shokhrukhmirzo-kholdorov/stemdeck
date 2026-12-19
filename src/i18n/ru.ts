@@ -56,6 +56,12 @@ export const ru: Dict = {
     clearLoop: 'Убрать цикл',
     loopOff: 'Без цикла',
     loopHint: 'Протяните по полосе, чтобы выбрать фрагмент, или задайте начало и конец клавишами [ и ].',
+    presets: 'Пресеты',
+    preset: { original: 'Оригинал', slowed: 'Slowed + reverb', nightcore: 'Nightcore', spedup: 'Sped up' },
+    presetCustom: 'Свои настройки',
+    reverb: 'Реверберация',
+    export: 'Скачать WAV',
+    exporting: 'Сводим…',
   },
   mashup: {
     title: 'Мэшап',

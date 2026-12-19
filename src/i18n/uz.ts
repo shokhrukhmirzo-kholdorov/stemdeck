@@ -56,6 +56,12 @@ export const uz: Dict = {
     clearLoop: 'Takrorlashni o‘chirish',
     loopOff: 'Takrorlash yo‘q',
     loopHint: 'Bo‘lakni tanlash uchun chiziq bo‘ylab torting yoki boshi va oxirini [ va ] tugmalari bilan belgilang.',
+    presets: 'Tayyor uslublar',
+    preset: { original: 'Asl holi', slowed: 'Slowed + reverb', nightcore: 'Nightcore', spedup: 'Sped up' },
+    presetCustom: 'O‘z sozlamalaringiz',
+    reverb: 'Reverb',
+    export: 'WAV yuklab olish',
+    exporting: 'Tayyorlanmoqda…',
   },
   mashup: {
     title: 'Mashup',

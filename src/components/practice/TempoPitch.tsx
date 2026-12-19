@@ -34,7 +34,7 @@ export function TempoPitch({ rate, semitones, onRate, onSemitones }: Props) {
       </Control>
       <Control
         label={t('practice.pitch')}
-        value={semitones > 0 ? `+${semitones}` : String(semitones)}
+        value={formatSemitones(semitones)}
         reset={t('practice.reset')}
         canReset={semitones !== 0}
         onReset={() => onSemitones(0)}
@@ -43,7 +43,7 @@ export function TempoPitch({ rate, semitones, onRate, onSemitones }: Props) {
           type="range"
           min={-SEMITONES_MAX}
           max={SEMITONES_MAX}
-          step={1}
+          step={0.1}
           value={semitones}
           aria-label={t('practice.pitch')}
           data-testid="pitch"
@@ -84,4 +84,9 @@ function Control({ label, value, reset, canReset, onReset, children }: ControlPr
       <div className="mt-2">{children}</div>
     </div>
   )
+}
+
+function formatSemitones(s: number): string {
+  const v = Number.isInteger(s) ? String(s) : s.toFixed(1)
+  return s > 0 ? `+${v}` : v
 }
