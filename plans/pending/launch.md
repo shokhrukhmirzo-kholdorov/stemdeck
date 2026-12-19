@@ -100,6 +100,7 @@ Files to touch: `PROGRESS.md`, rejani arxivlash
 ## Decision log
 | Decision | Chosen option | Why |
 | --- | --- | --- |
+| OG rasm mazmuni | Skrinshot o'rniga Studio ranglarida chizilgan 6 ta stem qatori | Kichik preview o'lchamida skrinshot o'qilmaydi; model va audio kerak bo'lmaydi |
 | Joylashni kim qiladi | Foydalanuvchi o'z akkauntlaridan | Tashqi saytlarga post tashqi harakat; akkauntlar foydalanuvchiniki |
 | Versiya | Yangi versiya yo'q, faqat push | Kod o'zgarmaydi, faqat hujjat va meta |
 | Demo audio | Faqat sintetik kuy | Mualliflik huquqi cheklovi |
@@ -120,7 +121,7 @@ Files to touch: `PROGRESS.md`, rejani arxivlash
 | Phase | Status |
 | --- | --- |
 | 25 Repo sayqali | bajarildi |
-| 26 Ijtimoiy preview | kutilmoqda |
+| 26 Ijtimoiy preview | bajarildi |
 | 27 Demo GIF + push | kutilmoqda |
 | 28 E'lon matnlari | kutilmoqda |
 | 29 O'lchov | kutilmoqda |

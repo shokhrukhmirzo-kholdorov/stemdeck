@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Tanitish rejasi (`plans/pending/launch.md`): keyingisi Phase 26 (OG rasm va meta teglar).
+- Tanitish rejasi (`plans/pending/launch.md`): keyingisi Phase 27 (yangi demo GIF va push).
+
+## 2026-12-19 (Phase 26, ijtimoiy preview)
+- `scripts/make-og.mjs`: Playwright HTML kartadan `public/og.png` (1280x640, 218 KB) yasaydi: nom, shior, 4 ta belgi va Studio ranglaridagi 6 ta stem qatori. Audio va model kerak emas.
+- `index.html`: og: (type, site_name, url, title, description, image, o'lcham, alt) va twitter: (summary_large_image) teglar; rasm manzili to'liq Pages URL. og.png service worker keshiga kirmaydi.
+- Tekshiruv: typecheck, build, Playwright 12/12.
 
 ## 2026-12-19 (Phase 25, repo sayqali)
 - GitHub API: 12 ta topic va Discussions yoqildi.
