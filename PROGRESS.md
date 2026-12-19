@@ -1,7 +1,7 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.5 tugadi (reja arxivda: `plans/archive/v0.5.md`). Keyingi reja (v0.6) hali tuzilmagan.
+- v0.6 rejasi tasdiqlandi: `plans/pending/v0.6.md` (mikrofon yozuvi, tezlik trenajori, v0.6.0 relizi). Keyingisi: Phase 21, mikrofon va kechikish spike'i.
 
 ## 2026-12-19 (Phase 20, v0.5.0)
 - README (en/uz/ru): kutubxona (ma'lumot faqat brauzerda), metronom va count-in, WASM 8 oqimgacha.
