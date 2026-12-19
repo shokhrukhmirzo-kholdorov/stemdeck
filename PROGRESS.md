@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.4 (`plans/pending/v0.4.md`): Phase 15, README (3 til), versiya 0.4.0, rejani arxivlash, tag va GitHub Release.
+- v0.4 tugadi (`plans/archive/v0.4.md`). Keyingi reja hali tuzilmagan.
+
+## 2026-12-19 (Phase 15, v0.4.0)
+- README (en/uz/ru): Practice'da avtomatik bo'laklar va mix retseptlari, Mashup'da aniqlangan bo'lakni tanlash qo'shildi. Vokal rejimi tashlangani uchun model jadvali o'zgarmadi.
+- Versiya 0.4.0, reja `plans/archive/v0.4.md` ga bajarilish yozuvi bilan ko'chirildi; tag v0.4.0 va GitHub Release.
+- Tekshiruv: typecheck, vitest 69/69, build, Playwright 6/6.
 
 ## 2026-12-19 (Phase 14, mix retseptlari)
 - `audio/recipes`: tayyor retseptlar (Karaoke, Akapella, Barabansiz, Bassiz, Faqat ritm) faqat o'chirishni o'zgartiradi, balandlik saqlanadi. `applyRecipe`, `matchesRecipe` (solo ham hisobga olinadi), `recipeFromMix`; localStorage (`stemdeck.recipes`) try/catch va tekshiruv bilan, buzilgan yozuvlar tashlanadi. 9 ta test.
