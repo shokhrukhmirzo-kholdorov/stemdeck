@@ -71,6 +71,8 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
   await page.getByTestId('slot-b').getByTestId('file-input').setInputFiles({ name: 'tone-b.wav', mimeType: 'audio/wav', buffer: wav })
   await expect(page.getByTestId('slot-b')).toContainText('tone-b.wav', { timeout: 120_000 })
   await expect(page.getByTestId('mashup-controls')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('timeline')).toBeVisible()
+  await expect(page.getByTestId('timeline-a')).toBeVisible()
   await page.getByTestId('mashup-controls').getByRole('button', { name: /play/i }).first().click()
   await page.waitForTimeout(500)
   const download = page.waitForEvent('download')

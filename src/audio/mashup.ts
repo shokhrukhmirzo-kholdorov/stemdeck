@@ -1,5 +1,6 @@
 import { SAMPLE_RATE, type StemName } from '../engine/constants';
 import type { StemSet } from './mashup-export';
+import type { Range } from './timeline';
 import { StretchPlayer } from './stretch';
 
 export type Deck = 'a' | 'b';
@@ -18,6 +19,7 @@ export class MashupPlayer {
   private offset = 0;
   private rateA = 1;
   private playing = false;
+  private range: Range | null = null;
 
   private constructor(ctx: AudioContext, a: StretchPlayer, b: StretchPlayer) {
     this.ctx = ctx;
@@ -55,9 +57,10 @@ export class MashupPlayer {
     if (this.playing) return;
     if (this.ctx.state === 'suspended') await this.ctx.resume();
     let pos = this.b.currentTime;
-    if (pos >= this.duration) {
-      pos = 0;
-      this.b.seek(0);
+    const { start, end } = this.loopRange;
+    if (pos < start || pos >= end) {
+      pos = start;
+      this.b.seek(start);
     }
     const t = this.ctx.currentTime + START_DELAY;
     this.playing = true;
@@ -74,6 +77,15 @@ export class MashupPlayer {
 
   seek(t: number): void {
     void this.resync(() => this.b.seek(Math.min(Math.max(t, 0), this.duration)));
+  }
+
+  /** Playback range on the timeline; playback starts inside it. null = whole song. */
+  setRange(range: Range | null): void {
+    this.range = range;
+  }
+
+  get loopRange(): Range {
+    return this.range ?? { start: 0, end: this.duration };
   }
 
   setRateA(rate: number): void {

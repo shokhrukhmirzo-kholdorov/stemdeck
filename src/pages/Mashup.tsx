@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   alignOffset,
@@ -15,10 +15,13 @@ import {
 import { baseName, downloadBlob, formatTime } from '../audio/format'
 import { MashupPlayer, type Deck } from '../audio/mashup'
 import { renderMashup, type DeckSettings } from '../audio/mashup-export'
+import { computePeaks } from '../audio/peaks'
 import { RATE_MAX, RATE_MIN } from '../audio/stretch'
+import { barCount, offsetForBars, sectionRange } from '../audio/timeline'
 import { Progress } from '../components/Progress'
 import { DeckPanel, type DeckMix } from '../components/mashup/DeckPanel'
 import { Slot } from '../components/mashup/Slot'
+import { Timeline } from '../components/mashup/Timeline'
 import { Transport } from '../components/studio/Transport'
 import { SAMPLE_RATE, STEMS, type StemName } from '../engine/constants'
 import { decodeFile } from '../engine/decode'
@@ -29,6 +32,8 @@ import { useSessionStore } from '../store/useSessionStore'
 
 const MAX_SECONDS = 8 * 60
 const OFFSET_RANGE = 60
+const PEAK_BUCKETS = 600
+const LENGTHS = [4, 8, 16, 32] as const
 
 type Phase = 'decode' | 'download' | 'init' | 'separate'
 interface Work {
@@ -44,6 +49,18 @@ const mixOf = (only: (s: StemName) => boolean): DeckMix => ({
   volume: 1,
 })
 const gainsOf = (m: DeckMix) => Object.fromEntries(STEMS.map((s) => [s, m.on[s] ? 1 : 0])) as Record<StemName, number>
+
+const round3 = (v: number) => Math.round(v * 1000) / 1000
+const durationOf = (stems: Stems) => stems.drums[0].length / SAMPLE_RATE
+
+/** Waveform of the whole song, scaled so its loudest bucket is 1. */
+function peaksOf(stems: Stems): Float32Array {
+  const peaks = computePeaks([sumToMono(STEMS.map((s) => stems[s]))], PEAK_BUCKETS)
+  let max = 0
+  for (const v of peaks) if (v > max) max = v
+  if (max > 0) for (let i = 0; i < peaks.length; i++) peaks[i] /= max
+  return peaks
+}
 
 const drumsOf = (stems: Stems) => toMono(stems.drums[0], stems.drums[1])
 const gridOf = (drums: Float32Array, bpm: number | null) => (bpm ? detectGrid(drums, SAMPLE_RATE, bpm) : null)
@@ -88,6 +105,9 @@ export default function Mashup() {
   const [offset, setOffset] = useState(0)
   const [mixA, setMixA] = useState<DeckMix>(() => mixOf((s) => s === 'vocals'))
   const [mixB, setMixB] = useState<DeckMix>(() => mixOf((s) => s !== 'vocals'))
+  // Section of B to loop and export: start bar and length in bars (null = whole song).
+  const [startB, setStartB] = useState(1)
+  const [bars, setBars] = useState<number | null>(null)
 
   const player = useRef<MashupPlayer | null>(null)
   const [ready, setReady] = useState(false)
@@ -157,6 +177,8 @@ export default function Mashup() {
     setSemA(m.semitones)
     setSemB(0)
     setOffset(m.offset)
+    setStartB(1)
+    setBars(null)
   }, [a, b])
   useEffect(() => {
     if (pairKey) match()
@@ -165,6 +187,17 @@ export default function Mashup() {
   // One player per pair of songs.
   const stemsA = a?.stems
   const stemsB = b?.stems
+  const peaksA = useMemo(() => (stemsA ? peaksOf(stemsA) : null), [stemsA])
+  const peaksB = useMemo(() => (stemsB ? peaksOf(stemsB) : null), [stemsB])
+  const durA = stemsA ? durationOf(stemsA) : 0
+  const durB = stemsB ? durationOf(stemsB) : 0
+  const gridA = a?.grid ?? null
+  const gridB = b?.grid ?? null
+  const totalBars = gridB ? barCount(gridB, durB) : 0
+  const range = sectionRange(gridB, startB, bars, durB)
+  const section = bars !== null && gridB ? range : null
+  const looping = useRef(false)
+  looping.current = section !== null
   useEffect(() => {
     if (!stemsA || !stemsB) return
     let cancelled = false
@@ -196,6 +229,9 @@ export default function Mashup() {
     if (ready) player.current?.setOffset(offset)
   }, [ready, offset])
   useEffect(() => {
+    if (ready) player.current?.setRange(section)
+  }, [ready, section?.start, section?.end]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
     if (ready) player.current?.setSemitones('a', semA)
   }, [ready, semA])
   useEffect(() => {
@@ -221,6 +257,13 @@ export default function Mashup() {
     const tick = () => {
       const p = player.current
       if (!p) return
+      const end = p.loopRange.end
+      if (looping.current && p.currentTime >= end) {
+        p.seek(p.loopRange.start)
+        setPosition(p.loopRange.start)
+        id = requestAnimationFrame(tick)
+        return
+      }
       if (p.currentTime >= p.duration) {
         p.pause()
         p.seek(0)
@@ -275,7 +318,7 @@ export default function Mashup() {
         semitones,
         volume: mix.volume,
       })
-      const [l, r] = await renderMashup({ a: deck(a, mixA, rateA, semA), b: deck(b, mixB, 1, semB), offset })
+      const [l, r] = await renderMashup({ a: deck(a, mixA, rateA, semA), b: deck(b, mixB, 1, semB), offset, range: section ?? undefined })
       const blob = new Blob([encodeWav([l, r], SAMPLE_RATE)], { type: 'audio/wav' })
       downloadBlob(blob, `mashup-${baseName(a.fileName)}-${baseName(b.fileName)}.wav`)
     } catch (e) {
@@ -295,6 +338,14 @@ export default function Mashup() {
   const toggleStem = (set: typeof setMixA) => (s: StemName) =>
     set((m) => ({ ...m, on: { ...m.on, [s]: !m.on[s] } }))
   const signed = (n: number) => (n > 0 ? `+${n}` : String(n))
+  // Bar of A heard at the start of the section; changing it moves A so that bar lands there.
+  const barA = gridA && gridB ? barBeat(gridA, (range.start - offset) * rateA).bar : null
+  const setBarA = (n: number) => {
+    if (!gridA || !gridB || !Number.isFinite(n)) return
+    setOffset(clamp(round3(offsetForBars(gridA, gridB, rateA, Math.round(n), startB)), -OFFSET_RANGE, OFFSET_RANGE))
+  }
+  const fieldClass =
+    'w-20 rounded border border-slate-300 bg-transparent px-2 py-1 text-sm tabular-nums disabled:opacity-50 dark:border-slate-700'
 
   const slot = (deck: Deck) => (
     <Slot
@@ -349,6 +400,73 @@ export default function Mashup() {
         <div className="mt-8 space-y-4" data-testid="mashup-controls">
           {!ready && !error && <p className="text-sm text-slate-500">{t('mashup.loading')}</p>}
           <Transport playing={playing} position={position} duration={player.current?.duration ?? 0} onToggle={toggle} onSeek={seek} />
+
+          {peaksA && peaksB && (
+            <Timeline
+              peaksA={peaksA}
+              peaksB={peaksB}
+              durA={durA}
+              durB={durB}
+              gridA={gridA}
+              gridB={gridB}
+              rateA={rateA}
+              offset={offset}
+              range={section}
+              position={position}
+              beat={beat}
+              offsetLimit={OFFSET_RANGE}
+              onOffset={setOffset}
+              onSeek={seek}
+            />
+          )}
+
+          <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900" data-testid="section">
+            <p className="text-sm font-medium">{t('mashup.section')}</p>
+            {!(gridA && gridB) && <p className="mt-1 text-xs text-slate-500">{t('mashup.sectionNoGrid')}</p>}
+            <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              <label className="flex items-center gap-2">
+                <span>{t('mashup.startBar')}</span>
+                <input
+                  type="number"
+                  min={1}
+                  max={Math.max(1, totalBars)}
+                  value={startB}
+                  disabled={!gridB}
+                  onChange={(e) => {
+                    const n = Math.round(Number(e.target.value))
+                    if (Number.isFinite(n)) setStartB(clamp(n, 1, Math.max(1, totalBars)))
+                  }}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="flex items-center gap-2">
+                <span>{t('mashup.length')}</span>
+                <select
+                  value={bars ?? ''}
+                  disabled={!gridB}
+                  onChange={(e) => setBars(e.target.value ? Number(e.target.value) : null)}
+                  className={`${fieldClass} w-auto dark:bg-slate-900`}
+                >
+                  <option value="">{t('mashup.whole')}</option>
+                  {LENGTHS.map((n) => (
+                    <option key={n} value={n}>
+                      {n}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2">
+                <span>{t('mashup.barA')}</span>
+                <input
+                  type="number"
+                  value={barA ?? ''}
+                  disabled={barA === null}
+                  onChange={(e) => setBarA(Number(e.target.value))}
+                  className={fieldClass}
+                />
+              </label>
+            </div>
+          </div>
 
           <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-2">

@@ -3,6 +3,12 @@
 ## Keyingi navbat
 - v0.3 g'oyalari (alohida reja kerak): fp16 tezkor rejim, mashup'da bir nechta bo'lak (sektsiya) tanlash, vaqt chizig'ida taktlar.
 
+## 2026-12-19 (Phase 8, mashup bo'laklari)
+- `audio/timeline`: takt vaqtlari, piksel ↔ vaqt, taktga yopishish, `offsetForBars`, `sectionRange` (12 ta test).
+- Mashup: vaqt chizig'i (`components/mashup/Timeline`): ikki to'lqin shakli va takt chiziqlari; A sudraladi va taktga yopishadi (Shift — erkin), klaviatura ±zarb, bosib joyga o'tish.
+- Bo'lak: B boshlang'ich takti, uzunlik 4/8/16/32 takt yoki butun qo'shiq, A takti. Pleer bo'lakni aylantiradi, WAV eksport faqat bo'lakni (10 ms fade bilan) yozadi.
+- Tekshiruv: typecheck, vitest 50/50, build, Playwright 6/6.
+
 ## 2026-12-19 (Phase 7, bit to'ri)
 - `audio/analysis`: `detectGrid` (birinchi zarb va downbeat drums stemidan, past chastotali onset bo'yicha), `alignOffset`, `barBeat`.
 - Mashup: avto moslashda A ning downbeat'i B ning downbeat'iga tushadi; ±1 takt tugmalari; "B: takt N, zarb M" yorlig'i; BPM qo'lda o'zgarsa to'r qayta hisoblanadi.
