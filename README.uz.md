@@ -14,7 +14,8 @@ Server yo'q, fayl hech qayerga yuklanmaydi, akkaunt kerak emas. Bepul va ochiq m
 ## Imkoniyatlar
 
 - **Studio**: o'zingizga tegishli audio faylni tashlang va ochiq [HTDemucs](https://github.com/facebookresearch/demucs) modeli yordamida 6 ta stem oling: drums, bass, vocals, guitar, piano, other. Ularni o'chirish, yakka eshitish va aralashtirish mumkin; har bir stemni WAV, umumiy miksni yoki hammasini ZIP qilib yuklab olasiz.
-- **Practice**: qo‘shiqni tonini o‘zgartirmasdan 50% gacha sekinlashtiring yoki 150% gacha tezlashtiring, tonini 0.1 yarim ton qadam bilan ±6 gacha suring, istalgan bo‘lakni takrorlang (polosada sichqoncha bilan tortib yoki `[` va `]` tugmalari bilan). Bir bosishda presetlar: Slowed + reverb, Nightcore, Sped up; reverb slayderi; natijani (yoki faqat loopni) WAV qilib yuklab olish. StemDeck qo‘shiqning taxminiy bo‘laklarini (intro, kuplet, naqarot...) belgilaydi: bittasini bossangiz, o‘sha bo‘lak takrorlanadi. Mix retseptlari stemlarni bir bosishda almashtiradi (Karaoke, Akapella, Barabansiz, Bassiz, Faqat ritm), o‘z mixingizni esa nom berib saqlab qo‘yishingiz mumkin.
+- **Kutubxona**: ajratilgan har bir qo‘shiq brauzeringizda saqlanadi (Origin Private File System), keyin uni Studio, Practice yoki Mashup’da qayta ajratmasdan ochasiz. Keraksizlarini o‘chirishingiz mumkin. Hech narsa hech qayerga yuklanmaydi.
+- **Practice**: qo‘shiqni tonini o‘zgartirmasdan 50% gacha sekinlashtiring yoki 150% gacha tezlashtiring, tonini 0.1 yarim ton qadam bilan ±6 gacha suring, istalgan bo‘lakni takrorlang (polosada sichqoncha bilan tortib yoki `[` va `]` tugmalari bilan). Bir bosishda presetlar: Slowed + reverb, Nightcore, Sped up; reverb slayderi; natijani (yoki faqat loopni) WAV qilib yuklab olish. StemDeck qo‘shiqning taxminiy bo‘laklarini (intro, kuplet, naqarot...) belgilaydi: bittasini bossangiz, o‘sha bo‘lak takrorlanadi. Mix retseptlari stemlarni bir bosishda almashtiradi (Karaoke, Akapella, Barabansiz, Bassiz, Faqat ritm), o‘z mixingizni esa nom berib saqlab qo‘yishingiz mumkin. Metronom aniqlangan zarb bilan birga chertadi (tempoga moslashadi), sanab kirish yoqilsa, ijrodan oldin 4 ta chertki chaladi.
 - **Mashup**: bir qo‘shiqning vokalini boshqasining musiqasi ustiga qo‘ying. StemDeck ikkalasining tempi, tonalligi va takt to‘rini aniqlaydi, A qo‘shiqni B ga moslab cho‘zadi va transpozitsiya qiladi, kuchli zarblarini bir joyga tushiradi. A ni taktga yopishadigan vaqt chizig‘ida suring, B dan bo‘lak tanlang (boshlanish takti, 4/8/16/32 takt yoki butun qo‘shiq, yoki aniqlangan bo‘laklardan biri) va mashupni yoki faqat shu bo‘lakni WAV qilib yuklab oling.
 - **Internetsiz ishlaydi**: ilova sifatida o'rnatiladi (PWA). Birinchi tashrifdan keyin ilova ham, model ham qurilmangizda qoladi.
 - **Uch til**: ingliz, o'zbek, rus.
@@ -32,7 +33,7 @@ flowchart LR
 
 1. Ilovani GitHub Pages statik fayllar sifatida beradi. Hosting bepul, backend yo'q.
 2. Birinchi marta qo'shiq ajratganingizda brauzer modelni Hugging Face'dan bir marta yuklab oladi va keshda saqlaydi.
-3. Hisobni WebGPU orqali sizning GPU'ingiz bajaradi: RTX 3090 da 4 daqiqalik qo'shiq taxminan 17 soniyada ajraladi. WebGPU bo'lmasa, CPU'da (WebAssembly) ishlaydi, bu bir necha barobar sekinroq.
+3. Hisobni WebGPU orqali sizning GPU'ingiz bajaradi: RTX 3090 da 4 daqiqalik qo'shiq taxminan 17 soniyada ajraladi. WebGPU bo'lmasa, CPU'da (WebAssembly, 8 tagacha oqimda) ishlaydi, bu baribir bir necha barobar sekinroq.
 4. Audio faylingiz qurilmangizdan chiqmaydi. Server yoki API uchun hech kim pul to'lamaydi, shuning uchun loyiha bepul qoladi.
 
 Faqat o'zingiz huquqiga ega bo'lgan audiodan foydalaning.

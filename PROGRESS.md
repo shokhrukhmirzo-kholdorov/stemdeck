@@ -1,7 +1,11 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 20: v0.5.0 relizi). Tasdiq kutilmoqda.
+- v0.5 tugadi (reja arxivda: `plans/archive/v0.5.md`). Keyingi reja (v0.6) hali tuzilmagan.
+
+## 2026-12-19 (Phase 20, v0.5.0)
+- README (en/uz/ru): kutubxona (ma'lumot faqat brauzerda), metronom va count-in, WASM 8 oqimgacha.
+- Versiya 0.5.0, `v0.5.0` tegi va GitHub Release; v0.5 rejasi arxivga ko'chirildi.
 
 ## 2026-12-19 (Phase 19, metronom va count-in)
 - `audio/metronome`: zarb panjarasidan chertki vaqtlari (`clickTimes`, loop chegarasidan o'tishi bilan `clicksInWindow`), 4 zarbli `countIn`. `Metronome` klassi 25 ms tik va 0.12 s oldindan rejalashtirish bilan oscillator chertkilarini qo'yadi; takt boshi baland va urg'uli. Tempo, seek va loop o'zgarganda qayta sinxronlanadi. 9 ta test.

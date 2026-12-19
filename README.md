@@ -14,7 +14,8 @@ No server, no upload, no account. Free and open source (MIT).
 ## What it does
 
 - **Studio**: drop an audio file you own and get 6 stems (drums, bass, vocals, guitar, piano, other) with the open [HTDemucs](https://github.com/facebookresearch/demucs) model. Mute, solo and mix them, then download each stem as WAV, the mix, or everything as a ZIP.
-- **Practice**: slow a song down to 50% or speed it up to 150% without changing its pitch, transpose it in 0.1-semitone steps (up to ±6), and loop any section (drag across the bar, or press `[` and `]`). One-click presets for Slowed + reverb, Nightcore and Sped up, a reverb slider, and WAV export of the result (or just the loop). StemDeck also marks the song's likely sections (intro, verse, chorus...): click one to loop it. Mix recipes switch stems in one click (Karaoke, A cappella, No drums, No bass, Rhythm only), and you can save your own mix under a name.
+- **Library**: every separated song is saved in your browser (Origin Private File System), so you can open it again later in Studio, Practice or Mashup without separating it a second time. Delete songs you no longer need. Nothing is uploaded anywhere.
+- **Practice**: slow a song down to 50% or speed it up to 150% without changing its pitch, transpose it in 0.1-semitone steps (up to ±6), and loop any section (drag across the bar, or press `[` and `]`). One-click presets for Slowed + reverb, Nightcore and Sped up, a reverb slider, and WAV export of the result (or just the loop). StemDeck also marks the song's likely sections (intro, verse, chorus...): click one to loop it. Mix recipes switch stems in one click (Karaoke, A cappella, No drums, No bass, Rhythm only), and you can save your own mix under a name. A metronome clicks along with the detected beat (it follows the tempo), and an optional count-in gives you four clicks before playback starts.
 - **Mashup**: put the vocals of one song over the backing of another. StemDeck detects the tempo, key and beat grid of both, stretches and transposes song A to fit song B, and lines up their downbeats. Drag A along a timeline that snaps to bars, pick a section of B (start bar, 4/8/16/32 bars or the whole song, or one of the detected sections), and download the mashup or just that section as WAV.
 - **Works offline**: install it as an app (PWA). After the first visit the app and the model stay on your device.
 - **Three languages**: English, Uzbek, Russian.
@@ -32,7 +33,7 @@ flowchart LR
 
 1. GitHub Pages serves the app as static files. Hosting is free and there is no backend.
 2. The first time you separate a song, your browser downloads the model from Hugging Face once and keeps it in its cache.
-3. Your own GPU does the work through WebGPU: on an RTX 3090 a 4-minute song takes about 17 seconds. Without WebGPU it falls back to the CPU (WebAssembly), which is several times slower.
+3. Your own GPU does the work through WebGPU: on an RTX 3090 a 4-minute song takes about 17 seconds. Without WebGPU it falls back to the CPU (WebAssembly) on up to 8 threads, which is still several times slower.
 4. Your audio never leaves your device. Nobody pays for servers or API calls, so the project can stay free.
 
 Only use audio you have the rights to.
