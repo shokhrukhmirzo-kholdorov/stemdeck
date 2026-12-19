@@ -51,6 +51,9 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
   // Practice mode reuses the separated stems through the time-stretch worklet.
   await page.goto('./#/practice')
   await expect(page.getByTestId('practice-ready')).toBeVisible({ timeout: 30_000 })
+  // Metronome is off by default; it is only usable when the song has a beat grid.
+  await expect(page.getByTestId('metronome-toggle')).toHaveAttribute('aria-pressed', 'false')
+  await expect(page.getByTestId('countin-toggle')).toBeVisible()
   await page.getByTestId('tempo').fill('0.75')
   await expect(page.getByText('75%')).toBeVisible()
   await page.getByTestId('pitch').fill('-2')

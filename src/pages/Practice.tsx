@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { detectBpm, detectGrid, toMono } from '../audio/analysis'
+import { detectBpm, detectGrid, toMono, type Grid } from '../audio/analysis'
+import { Metronome } from '../audio/metronome'
+import { MetronomePanel } from '../components/practice/MetronomePanel'
 import { PRESETS, presetFor, type PresetId } from '../audio/effects'
 import { baseName, downloadBlob } from '../audio/format'
 import { effectiveGains } from '../audio/mix'
@@ -40,16 +42,24 @@ export default function Practice() {
   const [loop, setLoop] = useState<Loop | null>(null)
   const markA = useRef<number | null>(null)
   const [sections, setSections] = useState<Section[]>([])
+  const [grid, setGrid] = useState<Grid | null>(null)
+  const metronome = useRef<Metronome | null>(null)
+  const [clickOn, setClickOn] = useState(false)
+  const [countInOn, setCountInOn] = useState(false)
+  const [clickVolume, setClickVolume] = useState(0.6)
+  const [counting, setCounting] = useState(false)
 
   // Section detection runs after the first paint; without a beat grid there are no labels.
   useEffect(() => {
     setSections([])
+    setGrid(null)
     if (!stems) return
     const id = setTimeout(() => {
       const drums = toMono(stems.drums[0], stems.drums[1])
       const bpm = detectBpm(drums, SAMPLE_RATE)
-      const grid = bpm ? detectGrid(drums, SAMPLE_RATE, bpm) : null
-      setSections(grid ? detectSections(stems, grid) : [])
+      const g = bpm ? detectGrid(drums, SAMPLE_RATE, bpm) : null
+      setGrid(g)
+      setSections(g ? detectSections(stems, g) : [])
     }, 0)
     return () => clearTimeout(id)
   }, [stems])
@@ -78,6 +88,7 @@ export default function Practice() {
         p.setSemitones(settings.current.semitones)
         p.setReverb(settings.current.reverb, true)
         player.current = p
+        metronome.current = new Metronome(p.ctx)
         setDuration(p.duration)
         setStatus({ kind: 'ready' })
       },
@@ -87,6 +98,8 @@ export default function Practice() {
     )
     return () => {
       cancelled = true
+      metronome.current?.dispose()
+      metronome.current = null
       created?.dispose()
       player.current = null
     }
@@ -122,22 +135,58 @@ export default function Practice() {
     return () => cancelAnimationFrame(id)
   }, [playing, loop])
 
+  // The click follows the player while it plays; it has its own output, so the WAV export never hears it.
+  const metronomeOn = clickOn && grid !== null
+  useEffect(() => {
+    const m = metronome.current
+    const p = player.current
+    if (!m || !p || !grid || !metronomeOn || !playing) return
+    m.start(p, grid)
+    return () => m.stop()
+  }, [metronomeOn, playing, grid, ready])
+
+  useEffect(() => {
+    metronome.current?.setVolume(clickVolume)
+  }, [clickVolume, ready])
+
+  const countingRef = useRef(false)
   const toggle = useCallback(() => {
     const p = player.current
-    if (!p) return
+    if (!p || countingRef.current) return
     if (p.isPlaying) {
       p.pause()
       setPlaying(false)
       setPosition(p.currentTime)
-    } else {
-      void p.play().then(() => setPlaying(true))
+      return
     }
-  }, [])
+    const m = metronome.current
+    if (!countInOn || !grid || !m) {
+      void p.play().then(() => setPlaying(true))
+      return
+    }
+    // Count-in: four clicks at the played tempo, then playback from the loop start (or the playhead).
+    const ctx = p.ctx
+    const resumed = ctx instanceof AudioContext && ctx.state === 'suspended' ? ctx.resume() : Promise.resolve()
+    countingRef.current = true
+    setCounting(true)
+    void resumed.then(() => {
+      const l = p.loopRange
+      if (l) p.seek(l.start)
+      const begin = m.countIn(grid, p.currentTime, p.playbackRate, ctx.currentTime + 0.05)
+      return p.play(begin)
+    }).then(() => {
+      setPlaying(true)
+    }).finally(() => {
+      countingRef.current = false
+      setCounting(false)
+    })
+  }, [countInOn, grid])
 
   const seek = useCallback((time: number) => {
     const p = player.current
     if (!p) return
     p.seek(time)
+    metronome.current?.resync()
     setPosition(p.currentTime)
   }, [])
 
@@ -146,6 +195,7 @@ export default function Practice() {
     if (!p) return
     const next = l && l.end - l.start >= MIN_LOOP ? l : null
     p.setLoop(next)
+    metronome.current?.resync()
     setLoop(next)
     if (!next) markA.current = null
     setPosition(p.currentTime)
@@ -169,6 +219,7 @@ export default function Practice() {
 
   const changeRate = (r: number) => {
     player.current?.setRate(r)
+    metronome.current?.resync()
     setRate(r)
   }
   const changeSemitones = (n: number) => {
@@ -256,6 +307,16 @@ export default function Practice() {
           <p className="truncate font-medium">{fileName}</p>
           <Transport playing={playing} position={position} duration={duration} onToggle={toggle} onSeek={seek} />
           <TempoPitch rate={rate} semitones={semitones} onRate={changeRate} onSemitones={changeSemitones} />
+          <MetronomePanel
+            bpm={grid ? grid.bpm * rate : null}
+            clickOn={metronomeOn}
+            countIn={countInOn && grid !== null}
+            counting={counting}
+            volume={clickVolume}
+            onClick={() => setClickOn((v) => !v)}
+            onCountIn={() => setCountInOn((v) => !v)}
+            onVolume={setClickVolume}
+          />
           <Presets
             preset={preset}
             reverb={reverb}

@@ -99,9 +99,23 @@ export class StretchPlayer {
     return this.rate;
   }
 
+  /** Context time playback started (or will start) from the current anchor. */
+  get startTime(): number {
+    return this.anchorAt;
+  }
+
+  get loopRange(): Loop | null {
+    return this.loop;
+  }
+
   get currentTime(): number {
+    return this.positionAt(this.ctx.currentTime);
+  }
+
+  /** Song position at context time `contextTime` (not earlier than the last start). */
+  positionAt(contextTime: number): number {
     let t = this.anchor;
-    if (this.playing) t += Math.max(0, this.ctx.currentTime - this.anchorAt) * this.rate;
+    if (this.playing) t += Math.max(0, contextTime - this.anchorAt) * this.rate;
     const l = this.loop;
     if (l && t >= l.end) t = l.start + ((t - l.start) % (l.end - l.start));
     return clamp(t, 0, this.duration);

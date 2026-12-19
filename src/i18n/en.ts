@@ -76,6 +76,11 @@ export const en = {
     reverb: 'Reverb',
     export: 'Download WAV',
     exporting: 'Rendering…',
+    metronome: 'Metronome',
+    countIn: 'Count-in',
+    counting: 'Get ready…',
+    clickVolume: 'Click',
+    noGrid: 'No steady beat was found in this song, so the metronome is off.',
   },
   mashup: {
     title: 'Mashup',

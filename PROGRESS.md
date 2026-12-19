@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 19: metronom va count-in). Tasdiq kutilmoqda.
+- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 20: v0.5.0 relizi). Tasdiq kutilmoqda.
+
+## 2026-12-19 (Phase 19, metronom va count-in)
+- `audio/metronome`: zarb panjarasidan chertki vaqtlari (`clickTimes`, loop chegarasidan o'tishi bilan `clicksInWindow`), 4 zarbli `countIn`. `Metronome` klassi 25 ms tik va 0.12 s oldindan rejalashtirish bilan oscillator chertkilarini qo'yadi; takt boshi baland va urg'uli. Tempo, seek va loop o'zgarganda qayta sinxronlanadi. 9 ta test.
+- StretchPlayer: `positionAt(t)`, `startTime`, `loopRange` (metronom pleer vaqtiga bog'lanadi).
+- Practice: `MetronomePanel` (Metronom, Sanab kirish, eshitiladigan BPM, chertki balandligi). Count-in yoqilgan bo'lsa Play 4 chertkidan keyin loop boshidan (yoki joriy joydan) boshlaydi. Panjara topilmasa tugmalar o'chiq va izoh chiqadi. Chertkilar alohida chiqishda, WAV eksportiga tushmaydi.
+- i18n: `practice.metronome`, `countIn`, `counting`, `clickVolume`, `noGrid` (en/uz/ru). Tekshiruv: typecheck, vitest 89/89, build, Playwright 8/8.
 
 ## 2026-12-19 (Phase 18, kutubxona interfeysi)
 - Studio: ajratish tugashi bilan qo'shiq avtomatik kutubxonaga saqlanadi ("Saqlanmoqda…" → "Kutubxonada saqlandi"); joy yetmasa yoki yozish xatosida sariq ogohlantirish, sessiya buzilmaydi. Birinchi saqlashda `navigator.storage.persist()` bir marta so'raladi.

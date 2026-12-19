@@ -78,6 +78,11 @@ export const uz: Dict = {
     reverb: 'Reverb',
     export: 'WAV yuklab olish',
     exporting: 'Tayyorlanmoqda…',
+    metronome: 'Metronom',
+    countIn: 'Sanab kirish',
+    counting: 'Tayyorlaning…',
+    clickVolume: 'Chertki',
+    noGrid: 'Bu qo‘shiqda barqaror zarb topilmadi, shuning uchun metronom o‘chiq.',
   },
   mashup: {
     title: 'Mashup',

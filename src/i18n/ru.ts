@@ -78,6 +78,11 @@ export const ru: Dict = {
     reverb: 'Реверберация',
     export: 'Скачать WAV',
     exporting: 'Сводим…',
+    metronome: 'Метроном',
+    countIn: 'Отсчёт',
+    counting: 'Приготовьтесь…',
+    clickVolume: 'Клик',
+    noGrid: 'В этой песне не найден ровный ритм, поэтому метроном выключен.',
   },
   mashup: {
     title: 'Мэшап',
