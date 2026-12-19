@@ -1,7 +1,11 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 24: v0.6.0 relizi (README, versiya, arxiv, push).
+- v0.6 tugadi (reja arxivda: `plans/archive/v0.6.md`). Keyingi reja (v0.7) hali tuzilmagan.
+
+## 2026-12-19 (Phase 24, v0.6.0)
+- README (en/uz/ru): mikrofon yozuvi (faqat xotirada, quloqchin tavsiya) va tezlik trenajori.
+- Versiya 0.6.0, `v0.6.0` tegi va GitHub Release; v0.6 rejasi arxivga ko'chirildi.
 
 ## 2026-12-19 (Phase 23, tezlik trenajori)
 - `audio/trainer`: `nextRate` har N-o'tishda temponi qadam bilan oshiradi, maksimumda to'xtaydi, butun foizga yaxlitlanadi. 5 ta test.
