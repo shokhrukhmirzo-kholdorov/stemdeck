@@ -1,7 +1,7 @@
 ﻿{
   "name": "stemdeck",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Split any song into stems in your browser, then practice and mash up. No server, no upload.",
   "license": "MIT",

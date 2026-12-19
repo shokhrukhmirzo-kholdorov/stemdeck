@@ -14,8 +14,8 @@ No server, no upload, no account. Free and open source (MIT).
 ## What it does
 
 - **Studio**: drop an audio file you own and get 6 stems (drums, bass, vocals, guitar, piano, other) with the open [HTDemucs](https://github.com/facebookresearch/demucs) model. Mute, solo and mix them, then download each stem as WAV, the mix, or everything as a ZIP.
-- **Practice**: slow a song down to 50% or speed it up to 150% without changing its pitch, transpose it by up to ±6 semitones, and loop any section (drag across the bar, or press `[` and `]`).
-- **Mashup**: put the vocals of one song over the backing of another. StemDeck detects the tempo and key of both, stretches and transposes song A to fit song B, and lets you nudge the timing by beats. Download the result as WAV.
+- **Practice**: slow a song down to 50% or speed it up to 150% without changing its pitch, transpose it in 0.1-semitone steps (up to ±6), and loop any section (drag across the bar, or press `[` and `]`). One-click presets for Slowed + reverb, Nightcore and Sped up, a reverb slider, and WAV export of the result (or just the loop).
+- **Mashup**: put the vocals of one song over the backing of another. StemDeck detects the tempo, key and beat grid of both, stretches and transposes song A to fit song B, and lines up their downbeats. Drag A along a timeline that snaps to bars, pick a section of B (start bar, 4/8/16/32 bars or the whole song), and download the mashup or just that section as WAV.
 - **Works offline**: install it as an app (PWA). After the first visit the app and the model stay on your device.
 - **Three languages**: English, Uzbek, Russian.
 

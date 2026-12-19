@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.3 g'oyalari (alohida reja kerak): fp16 tezkor rejim, mashup'da bir nechta bo'lak (sektsiya) tanlash, vaqt chizig'ida taktlar.
+- v0.4 g'oyalari (alohida reja kerak): "faqat vokal" rejimi (bitta ~87 MB model, spike kerak), bo'laklarni avtomatik topish (naqarot, kuplet), remix retseptlari, demo GIF.
+
+## 2026-12-19 (Phase 10, v0.3.0)
+- README (en/uz/ru): takt to'ri, vaqt chizig'i, bo'laklar, presetlar va Practice eksporti qo'shildi.
+- `docs/ideas/stem-studio.md`: fp16 xulosasi va "faqat vokal" g'oyasi.
+- Versiya 0.3.0, reja `plans/archive/v0.3.md` ga ko'chirildi; tag v0.3.0 va GitHub Release.
 
 ## 2026-12-19 (Phase 9, trend presetlar)
 - `audio/effects`: presetlar (Asl, Slowed + reverb 0.85× −2.8 st 35%, Nightcore 1.25× +3.9 st, Sped up 1.15× +2.4 st), `presetFor` (qo'lda o'zgarsa "custom"), deterministik reverb impulsi (2.5 s, seed).

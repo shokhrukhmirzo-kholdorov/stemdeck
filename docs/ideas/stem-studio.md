@@ -43,6 +43,11 @@ Foydalanuvchi brauzeri
 
 **Keyingi versiyaga qoladi:** Mashup, trend presetlar (slowed/nightcore), remix retseptlari, Telegram Mini App.
 
+## v0.3 natijalari (2026-12-19)
+- **fp16 tezkor rejim qilinmadi**: mos model topilmadi. `kramp` repoda fp16 fayl yo'q; `StemSplitio` fp16 WebGPU'da `std::bad_alloc` bilan yiqiladi; `monteslu/htdemucs-ft-webgpu` 4 ta model (jami ~350 MB), faqat 4 stem, STFT/iSTFT JS tomonda bo'lishi kerak.
+- **Kelajak g'oyasi: "faqat vokal" rejimi**. monteslu'ning bitta vokal modeli (~87 MB) bilan karaoke yoki a capella tez olinadi. Alohida spike kerak: JS STFT/iSTFT, maska va CPU tugunlari ro'yxati.
+- Qilindi: mashup'da takt to'ri, vaqt chizig'i va bo'laklar; Practice'da trend presetlar (Slowed + reverb, Nightcore, Sped up) va WAV eksport.
+
 ## Qilinmaydiganlar (va nega)
 - **YouTube/Spotify'dan yuklab olish**: DMCA xavfi, repo o'chirilishi mumkin
 - **Server yoki pullik API**: xarajat bo'ladi va "maxfiylik" ustunligi yo'qoladi
