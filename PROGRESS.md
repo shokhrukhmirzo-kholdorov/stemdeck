@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Tanitish rejasi (`plans/pending/launch.md`): keyingisi Phase 28 (lokal `launch/` papkada e'lon matnlari).
+- Tanitish rejasi (`plans/pending/launch.md`): matnlar `launch/schedule.md` jadvali bo'yicha joylanadi; Phase 29 (o'lchov) oxirgi post qo'yilgandan ~1 hafta keyin.
+
+## 2026-12-19 (Phase 28, e'lon matnlari)
+- Lokal `launch/` papka (repoga tushmaydi): Show HN sarlavha va birinchi izoh, Reddit (har subreddit uchun alohida burchak va qoida eslatmasi), Telegram uz/ru, LinkedIn (en, ixtiyoriy uz).
+- `launch/schedule.md`: Telegram 22–23-dekabr, Show HN 2027-01-05, qolgan kanallar alohida kunlarda; 4 ta awesome-list PR matni.
+- Tekshiruv: har matnda sayt va repo havolasi bor; izlar grepi toza.
 
 ## 2026-12-19 (Phase 27, yangi demo GIF)
 - `scripts/make-demo-gif.mjs`: Studio, Practice (tempo, ton, loop, metronom, tezlik trenajori) va Mashup (A Studio'dan, B kutubxonadan, timeline, ijro). Loop chizishdan oldin `loop-bar` ko'rinishga suriladi: avval loop umuman belgilanmagan ekan.

@@ -123,5 +123,5 @@ Files to touch: `PROGRESS.md`, rejani arxivlash
 | 25 Repo sayqali | bajarildi |
 | 26 Ijtimoiy preview | bajarildi |
 | 27 Demo GIF + push | bajarildi |
-| 28 E'lon matnlari | kutilmoqda |
+| 28 E'lon matnlari | bajarildi |
 | 29 O'lchov | kutilmoqda |
