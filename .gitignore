@@ -11,6 +11,3 @@ spike/out/
 test-results/
 playwright-report/
 
-# local AI assistant notes
-CLAUDE.md
-.claude/

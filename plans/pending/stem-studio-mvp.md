@@ -114,7 +114,7 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | Nom | **StemDeck** | Qisqa, inglizcha qidiruvga mos (foydalanuvchi tanlovi) |
 | Pozitsiya | "Practice & mashup studio", ajratish faqat dvigatel | Brauzerda splitterlar allaqachon bor |
 | Tillar | en (standart) + uz + ru | Star uchun inglizcha, qo'shimcha auditoriya uchun uz/ru |
-| Litsenziya / git | MIT; repo github.com/shokhrukhmirzo-kholdorov/stemdeck API orqali ochildi; commitlar noreply email bilan, AI izlarisiz | gh CLI yo'q; foydalanuvchi push'ni topshirdi va Claude izlarini qoldirmaslikni so'radi |
+| Litsenziya / git | MIT; repo github.com/shokhrukhmirzo-kholdorov/stemdeck API orqali ochildi; commitlar noreply email bilan | gh CLI yo'q; push'ni foydalanuvchi topshirdi |
 
 ## Hali aniqlanmagan
 - Phase 0: WASM fallback mumkinmi (WebGPU'siz brauzerlar uchun)
