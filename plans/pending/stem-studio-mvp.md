@@ -29,7 +29,7 @@ Fayllar: `spike/` (vaqtinchalik, MVP'ga kirmaydi), `docs/spike.md`
 
 ### Phase 1: Loyiha skeleti va deploy
 Tasdiqlanadi: bo'sh ilova GitHub Pages'da ochiladi, CI yashil.
-Fayllar: `package.json`, `vite.config.ts`, `tsconfig*.json`, `src/main.tsx`, `src/App.tsx`, `src/store/`, `src/i18n/{en,uz,ru}.ts`, `.github/workflows/deploy.yml`, `CLAUDE.md`, `PROGRESS.md`, `README.md`, `LICENSE`, `dev.bat`, `build.bat`
+Fayllar: `package.json`, `vite.config.ts`, `tsconfig*.json`, `src/main.tsx`, `src/App.tsx`, `src/store/`, `src/i18n/{en,uz,ru}.ts`, `.github/workflows/deploy.yml`, `PROGRESS.md`, `README.md`, `LICENSE`, `dev.bat`, `build.bat`
 
 #### Step 1.1: Vite + React 19 + TS strict + Tailwind v4 + zustand + i18next (Hajm: M)
 - Qabul mezonlari: til (en/uz/ru) va mavzu (qorong'i/yorug') almashinadi; `tsc` va `build` xatosiz
@@ -114,7 +114,7 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | Nom | **StemDeck** | Qisqa, inglizcha qidiruvga mos (foydalanuvchi tanlovi) |
 | Pozitsiya | "Practice & mashup studio", ajratish faqat dvigatel | Brauzerda splitterlar allaqachon bor |
 | Tillar | en (standart) + uz + ru | Star uchun inglizcha, qo'shimcha auditoriya uchun uz/ru |
-| Litsenziya / git | MIT; lokal `git init`; GitHub reponi foydalanuvchi o'zi ochadi | gh CLI o'rnatilmagan |
+| Litsenziya / git | MIT; repo github.com/shokhrukhmirzo-kholdorov/stemdeck API orqali ochildi; commitlar noreply email bilan, AI izlarisiz | gh CLI yo'q; foydalanuvchi push'ni topshirdi va Claude izlarini qoldirmaslikni so'radi |
 
 ## Hali aniqlanmagan
 - Phase 0: WASM fallback mumkinmi (WebGPU'siz brauzerlar uchun)
@@ -130,7 +130,7 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | Bosqich | Holat |
 | --- | --- |
 | 0 Spike | bajarildi (docs/spike.md) |
-| 1 Skelet | 1.1 bajarildi; 1.2 (GitHub repo + push) foydalanuvchini kutmoqda |
+| 1 Skelet | bajarildi: repo public, Pages jonli (shokhrukhmirzo-kholdorov.github.io/stemdeck), CI yashil |
 | 2 Dvigatel | bajarildi (birlik testlari; worker e2e Phase 3 da) |
 | 3 Studio | kutilmoqda |
 | 4 Practice | kutilmoqda |

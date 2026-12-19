@@ -1,8 +1,11 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Step 1.2: foydalanuvchi GitHub'da bo'sh repo yaratadi, push, Pages'ni yoqish (Settings → Pages → Source: GitHub Actions).
 - Phase 3: Studio sahifasi (DropZone, 6 stem pleer, WAV/ZIP eksport) va ajratishning e2e testi.
+
+## 2026-12-19 (repo)
+- Public repo ochildi: https://github.com/shokhrukhmirzo-kholdorov/stemdeck, Pages yoqildi, CI yashil, sayt jonli.
+- Tarix tozalandi: Co-Authored-By qatorlari va CLAUDE.md olib tashlandi (CLAUDE.md endi gitignore'da, lokal qoladi).
 
 ## 2026-12-19
 - Phase 2: dvigatel — `src/engine/`: chunk (overlap-add), wav, decode (44.1k stereo), model-cache (Cache Storage, progress), separator.worker (WebGPU, WASM zaxira) va `separate()` mijozi (AbortSignal). Vitest 8/8, `tsc` va `build` xatosiz.
