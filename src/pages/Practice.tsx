@@ -6,6 +6,8 @@ import { Metronome } from '../audio/metronome'
 import { MicError, openMic, startRecording, type Recording } from '../audio/recorder'
 import { TakeVoice, takeSongStart, type PracticeTake } from '../audio/take'
 import { MetronomePanel } from '../components/practice/MetronomePanel'
+import { SpeedTrainer } from '../components/practice/SpeedTrainer'
+import { DEFAULT_TRAINER, nextRate, type TrainerSettings } from '../audio/trainer'
 import { PRESETS, presetFor, type PresetId } from '../audio/effects'
 import { baseName, downloadBlob } from '../audio/format'
 import { effectiveGains } from '../audio/mix'
@@ -72,6 +74,13 @@ export default function Practice() {
   const [nudgeMs, setNudgeMs] = useState(0)
   const [calibrating, setCalibrating] = useState(false)
   const [recError, setRecError] = useState<string | null>(null)
+  const [trainerOn, setTrainerOn] = useState(false)
+  const [trainer, setTrainer] = useState<TrainerSettings>(DEFAULT_TRAINER)
+  const [laps, setLaps] = useState(0)
+  const trainerRef = useRef({ on: false, settings: DEFAULT_TRAINER, laps: 0 })
+  trainerRef.current = { on: trainerOn, settings: trainer, laps }
+  /** Where the playhead was on the previous frame: a jump back inside the loop is one finished lap. */
+  const lastPos = useRef(0)
 
   // Section detection runs after the first paint; without a beat grid there are no labels.
   useEffect(() => {
@@ -201,8 +210,19 @@ export default function Practice() {
         setPosition(0)
         return
       }
+      const now = p.currentTime
+      const tr = trainerRef.current
+      if (loop && tr.on && !rec.current && now < lastPos.current - 0.05) {
+        const lap = tr.laps + 1
+        tr.laps = lap
+        setLaps(lap)
+        const { step, max, everyN } = tr.settings
+        const r = nextRate(p.playbackRate, step, max, everyN, lap)
+        if (r !== p.playbackRate) changeRateRef.current(r)
+      }
+      lastPos.current = now
       voice.current?.pump(p)
-      setPosition(p.currentTime)
+      setPosition(now)
       id = requestAnimationFrame(tick)
     }
     id = requestAnimationFrame(tick)
@@ -289,6 +309,7 @@ export default function Practice() {
     p.seek(time)
     metronome.current?.resync()
     voice.current?.sync(p)
+    lastPos.current = p.currentTime
     setPosition(p.currentTime)
   }, [stopRec])
 
@@ -301,7 +322,11 @@ export default function Practice() {
     metronome.current?.resync()
     voice.current?.sync(p)
     setLoop(next)
-    if (!next) markA.current = null
+    if (!next) {
+      markA.current = null
+      setTrainerOn(false)
+    }
+    lastPos.current = p.currentTime
     setPosition(p.currentTime)
   }, [stopRec])
 
@@ -326,6 +351,18 @@ export default function Practice() {
     player.current?.setRate(r)
     metronome.current?.resync()
     setRate(r)
+  }
+  const changeRateRef = useRef(changeRate)
+  changeRateRef.current = changeRate
+  const toggleTrainer = () => {
+    if (trainerOn) {
+      setTrainerOn(false)
+      return
+    }
+    setLaps(0)
+    setTrainerOn(true)
+    lastPos.current = player.current?.currentTime ?? 0
+    changeRate(trainer.start)
   }
   const changeSemitones = (n: number) => {
     player.current?.setSemitones(n)
@@ -552,6 +589,14 @@ export default function Practice() {
             onLoop={applyLoop}
             onSetA={setA}
             onSetB={setB}
+          />
+          <SpeedTrainer
+            on={trainerOn}
+            available={loop !== null && !recording}
+            settings={trainer}
+            laps={laps}
+            onToggle={toggleTrainer}
+            onChange={setTrainer}
           />
           <Recipes mix={mix} onApply={applyMixRecipe} />
           {(() => {

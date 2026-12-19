@@ -1,7 +1,14 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 23: tezlik trenajori (har loop o'tishida tempo bosqichma-bosqich oshadi).
+- Phase 24: v0.6.0 relizi (README, versiya, arxiv, push).
+
+## 2026-12-19 (Phase 23, tezlik trenajori)
+- `audio/trainer`: `nextRate` har N-o'tishda temponi qadam bilan oshiradi, maksimumda to'xtaydi, butun foizga yaxlitlanadi. 5 ta test.
+- `SpeedTrainer` paneli (Practice, LoopBar ostida): boshlang'ich tempo, qadam (%), maksimum, har necha o'tishda; yoqilganda maydonlar qulflanadi va o'tishlar soni ko'rinadi. Faqat loop belgilanganda ishlaydi; loop olib tashlansa o'chadi, yozish paytida o'tishlar sanalmaydi.
+- O'tish pleer vaqtining loop ichida orqaga sakrashi bilan aniqlanadi; tempo mavjud `changeRate` orqali o'zgaradi (metronom va take bilan sinxron).
+- i18n: `practice.trainer` … `trainerNeedsLoop` (en/uz/ru). E2E: loop belgilab trenajorni yoqish, o'tishdan keyin tempo oshishi.
+- Tekshiruv: typecheck, vitest 111/111, build, Playwright 12/12.
 
 ## 2026-12-19 (Phase 22, Practice'da yozib olish)
 - `audio/take`: take qo'shiq vaqtiga bog'lanadi (`takeSongStart`: count-in kesiladi, kechikish ayiriladi, tempo hisobga olinadi). `takeSchedule` ijro uchun bo'lak va siljishni hisoblaydi, `mixTake` eksport miksiga qo'shadi. `TakeVoice` qo'shiq bilan sinxron ijro qiladi (play, seek, loop, tempo). 11 ta test.
