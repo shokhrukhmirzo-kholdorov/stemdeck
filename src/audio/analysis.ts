@@ -25,11 +25,15 @@ export function sumToMono(stems: readonly (readonly [Float32Array, Float32Array]
   return out;
 }
 
-function middle(signal: Float32Array, sampleRate: number): Float32Array {
+/** First sample of the analysed window. */
+function middleStart(length: number, sampleRate: number): number {
   const max = Math.floor(MAX_ANALYSIS_SECONDS * sampleRate);
-  if (signal.length <= max) return signal;
-  const start = Math.floor((signal.length - max) / 2);
-  return signal.subarray(start, start + max);
+  return length <= max ? 0 : Math.floor((length - max) / 2);
+}
+
+function middle(signal: Float32Array, sampleRate: number): Float32Array {
+  const start = middleStart(signal.length, sampleRate);
+  return signal.subarray(start, start + Math.floor(MAX_ANALYSIS_SECONDS * sampleRate));
 }
 
 /** Half-wave rectified log-energy difference per hop: peaks at drum hits. */
@@ -246,4 +250,112 @@ export function semitoneShift(from: Key, to: Key): number {
 export function tempoRatio(fromBpm: number, toBpm: number): number {
   const candidates = [toBpm / fromBpm, (toBpm * 2) / fromBpm, toBpm / 2 / fromBpm];
   return candidates.reduce((a, b) => (Math.abs(Math.log(b)) < Math.abs(Math.log(a)) ? b : a));
+}
+
+// ---------- Beat grid ----------
+
+/** Where the beats and bars of a song fall. Times are in seconds from the song start. */
+export interface Grid {
+  bpm: number;
+  /** Time of the first beat (0 ≤ firstBeat < one beat). */
+  firstBeat: number;
+  /** Which beat (0..3, counted from firstBeat) is the first downbeat. */
+  downbeat: number;
+}
+
+/** Onset frame f is reported when the frame's end passes the hit: centre of that hop. */
+const ONSET_LATENCY = FRAME - HOP / 2;
+/** One-pole low-pass cutoff for the kick/bass band used to find the downbeat (Hz). */
+const LOW_CUTOFF = 150;
+
+function lowPass(signal: Float32Array, sampleRate: number): Float32Array {
+  const a = Math.exp((-2 * Math.PI * LOW_CUTOFF) / sampleRate);
+  const out = new Float32Array(signal.length);
+  let y = 0;
+  for (let i = 0; i < signal.length; i++) {
+    y = (1 - a) * signal[i] + a * y;
+    out[i] = y;
+  }
+  // Second pass for a steeper slope.
+  y = 0;
+  for (let i = 0; i < out.length; i++) {
+    y = (1 - a) * out[i] + a * y;
+    out[i] = y;
+  }
+  return out;
+}
+
+/** Largest envelope value within ±2 frames of x: tolerates small tempo drift. */
+function peakNear(env: Float32Array, x: number): number {
+  const c = Math.round(x);
+  let m = 0;
+  for (let i = Math.max(0, c - 2); i <= Math.min(env.length - 1, c + 2); i++) m = Math.max(m, env[i]);
+  return m;
+}
+
+/**
+ * Beat phase and bar start of a (preferably drums-only) mono signal at a known
+ * tempo. The phase is the comb over the onset envelope with the most energy;
+ * the downbeat is the beat of the bar with the most low-band (kick) onsets.
+ */
+export function detectGrid(signal: Float32Array, sampleRate: number, bpm: number): Grid | null {
+  if (!(bpm > 0)) return null;
+  const window = middle(signal, sampleRate);
+  const start = middleStart(signal.length, sampleRate);
+  const env = onsetEnvelope(window);
+  const fps = sampleRate / HOP;
+  const period = (fps * 60) / bpm;
+  if (env.length < period * 8) return null;
+
+  // Beat phase: coarse comb search, scored on peaks so drift does not blur it.
+  let phase = 0;
+  let best = -1;
+  for (let p = 0; p < period; p += 0.25) {
+    let s = 0;
+    for (let x = p; x < env.length; x += period) s += interp(env, x);
+    if (s > best) {
+      best = s;
+      phase = p;
+    }
+  }
+  if (best <= 0) return null;
+
+  // Downbeat: which of four consecutive beats carries the most kick energy.
+  const low = onsetEnvelope(lowPass(window, sampleRate));
+  const bars = [0, 0, 0, 0];
+  for (let k = 0, x = phase; x < low.length; k++, x += period) bars[k % 4] += peakNear(low, x);
+  const j = bars.indexOf(Math.max(...bars));
+
+  const beatSec = 60 / bpm;
+  const t0 = (start + phase * HOP + ONSET_LATENCY) / sampleRate;
+  const firstBeat = ((t0 % beatSec) + beatSec) % beatSec;
+  const n0 = Math.round((t0 - firstBeat) / beatSec);
+  return { bpm, firstBeat, downbeat: (n0 + j) % 4 };
+}
+
+/** Time of the first downbeat (seconds from the song start). */
+export function firstDownbeat(grid: Grid): number {
+  return grid.firstBeat + (grid.downbeat * 60) / grid.bpm;
+}
+
+/**
+ * Offset for deck A (timeline time of A's first sample) that puts A's first
+ * downbeat on one of B's downbeats, with A played at `rateA`. Of all such
+ * offsets the one closest to zero is chosen, within ±range.
+ */
+export function alignOffset(a: Grid, b: Grid, rateA: number, range = 60): number {
+  const bar = (4 * 60) / b.bpm;
+  const raw = firstDownbeat(b) - firstDownbeat(a) / rateA;
+  let o = raw - Math.round(raw / bar) * bar;
+  if (o > range) o -= bar;
+  if (o < -range) o += bar;
+  return o;
+}
+
+/** Bar (1-based) and beat (1..4) of B's grid at timeline time `time`. */
+export function barBeat(grid: Grid, time: number): { bar: number; beat: number } {
+  const beatSec = 60 / grid.bpm;
+  const n = Math.round((time - firstDownbeat(grid)) / beatSec);
+  const bar = Math.floor(n / 4);
+  return { bar: bar + 1, beat: n - bar * 4 + 1 };
 }

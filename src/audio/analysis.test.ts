@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectBpm, detectKey, foldBpm, keyName, semitoneShift, tempoRatio } from './analysis';
+import { alignOffset, barBeat, detectBpm, detectGrid, detectKey, firstDownbeat, foldBpm, keyName, semitoneShift, tempoRatio } from './analysis';
 
 const SR = 44100;
 
@@ -106,5 +106,81 @@ describe('tempoRatio', () => {
     expect(tempoRatio(120, 126)).toBeCloseTo(1.05);
     expect(tempoRatio(170, 88)).toBeCloseTo(176 / 170);
     expect(tempoRatio(80, 150)).toBeCloseTo(75 / 80);
+  });
+});
+
+/**
+ * Drum-like track: a noise snap on every beat starting at `startSec`, plus a
+ * 55 Hz kick on the downbeat, which is beat `downbeat` (0..3) of the track.
+ */
+function drums(bpm: number, seconds: number, startSec: number, downbeat: number): Float32Array {
+  const out = new Float32Array(Math.floor(seconds * SR));
+  const rnd = lcg(bpm * 7 + downbeat);
+  const period = (60 / bpm) * SR;
+  const snap = Math.floor(0.03 * SR);
+  const kick = Math.floor(0.12 * SR);
+  for (let beat = 0; startSec * SR + beat * period < out.length; beat++) {
+    const start = Math.round(startSec * SR + beat * period);
+    for (let i = 0; i < snap && start + i < out.length; i++) {
+      out[start + i] += 0.6 * rnd() * Math.exp(-i / (0.005 * SR));
+    }
+    if (beat % 4 === downbeat) {
+      for (let i = 0; i < kick && start + i < out.length; i++) {
+        out[start + i] += 0.9 * Math.sin((2 * Math.PI * 55 * i) / SR) * Math.exp(-i / (0.04 * SR));
+      }
+    }
+  }
+  for (let i = 0; i < out.length; i++) out[i] += 0.005 * rnd();
+  return out;
+}
+
+describe('detectGrid', () => {
+  const cases: [number, number, number][] = [
+    [120, 0.0, 0],
+    [95, 0.37, 2],
+    [140, 0.11, 1],
+    [128, 0.25, 3],
+  ];
+  for (const [bpm, start, down] of cases) {
+    it(`finds beat phase and downbeat at ${bpm} BPM (start ${start} s, downbeat ${down})`, () => {
+      const grid = detectGrid(drums(bpm, 40, start, down), SR, bpm);
+      expect(grid).not.toBeNull();
+      const beat = 60 / bpm;
+      expect(Math.abs(grid!.firstBeat - start)).toBeLessThan(0.02);
+      expect(Math.abs(firstDownbeat(grid!) - (start + down * beat))).toBeLessThan(0.02);
+    });
+  }
+
+  it('keeps song time when only the middle is analysed', () => {
+    const bpm = 100;
+    const grid = detectGrid(drums(bpm, 150, 0.2, 1), SR, bpm);
+    expect(grid).not.toBeNull();
+    expect(Math.abs(firstDownbeat(grid!) - (0.2 + 0.6))).toBeLessThan(0.02);
+  });
+
+  it('returns null for silence', () => {
+    expect(detectGrid(new Float32Array(SR * 20), SR, 120)).toBeNull();
+  });
+});
+
+describe('alignOffset', () => {
+  it('puts the first downbeat of A on a downbeat of B', () => {
+    const a = { bpm: 100, firstBeat: 0.3, downbeat: 2 };
+    const b = { bpm: 120, firstBeat: 0.1, downbeat: 1 };
+    const rate = 1.2;
+    const o = alignOffset(a, b, rate);
+    const timeA = o + firstDownbeat(a) / rate;
+    const bar = 2;
+    const k = (timeA - firstDownbeat(b)) / bar;
+    expect(Math.abs(k - Math.round(k))).toBeLessThan(1e-9);
+    expect(Math.abs(o)).toBeLessThanOrEqual(bar / 2 + 1e-9);
+  });
+
+  it('counts bars and beats on the grid', () => {
+    const g = { bpm: 120, firstBeat: 0.1, downbeat: 1 };
+    expect(barBeat(g, 0.6)).toEqual({ bar: 1, beat: 1 });
+    expect(barBeat(g, 1.1)).toEqual({ bar: 1, beat: 2 });
+    expect(barBeat(g, 2.6)).toEqual({ bar: 2, beat: 1 });
+    expect(barBeat(g, 0.1)).toEqual({ bar: 0, beat: 4 });
   });
 });

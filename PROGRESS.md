@@ -3,6 +3,11 @@
 ## Keyingi navbat
 - v0.3 g'oyalari (alohida reja kerak): fp16 tezkor rejim, mashup'da bir nechta bo'lak (sektsiya) tanlash, vaqt chizig'ida taktlar.
 
+## 2026-12-19 (Phase 7, bit to'ri)
+- `audio/analysis`: `detectGrid` (birinchi zarb va downbeat drums stemidan, past chastotali onset bo'yicha), `alignOffset`, `barBeat`.
+- Mashup: avto moslashda A ning downbeat'i B ning downbeat'iga tushadi; ±1 takt tugmalari; "B: takt N, zarb M" yorlig'i; BPM qo'lda o'zgarsa to'r qayta hisoblanadi.
+- Tekshiruv: typecheck, vitest 38/38 (sintetik treklar, ±20 ms), build, Playwright 6/6.
+
 ## 2026-12-19 (Phase 6, v0.2.0)
 - Mashup sahifasi (`#/mashup`): ikki slot (fayl yoki Studio'dagi qo'shiq), 8 daqiqa cheklovi. A qo'shiq vokali B musiqasi ustiga.
 - Tahlil (`audio/analysis`): BPM drums stemidan, tonallik bass+other+piano+guitar'dan; A avtomatik B tempi va toniga moslanadi, qo'lda tempo, ton, siljish (±zarb) va stem tanlash.

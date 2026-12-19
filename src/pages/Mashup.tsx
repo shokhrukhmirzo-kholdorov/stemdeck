@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { detectBpm, detectKey, semitoneShift, sumToMono, tempoRatio, toMono } from '../audio/analysis'
+import {
+  alignOffset,
+  barBeat,
+  detectBpm,
+  detectGrid,
+  detectKey,
+  firstDownbeat,
+  semitoneShift,
+  sumToMono,
+  tempoRatio,
+  toMono,
+} from '../audio/analysis'
 import { baseName, downloadBlob, formatTime } from '../audio/format'
 import { MashupPlayer, type Deck } from '../audio/mashup'
 import { renderMashup, type DeckSettings } from '../audio/mashup-export'
@@ -34,11 +45,16 @@ const mixOf = (only: (s: StemName) => boolean): DeckMix => ({
 })
 const gainsOf = (m: DeckMix) => Object.fromEntries(STEMS.map((s) => [s, m.on[s] ? 1 : 0])) as Record<StemName, number>
 
-/** Tempo and key of a separated song: drums give the beat, the harmonic stems the key. */
+const drumsOf = (stems: Stems) => toMono(stems.drums[0], stems.drums[1])
+const gridOf = (drums: Float32Array, bpm: number | null) => (bpm ? detectGrid(drums, SAMPLE_RATE, bpm) : null)
+
+/** Tempo, beat grid and key of a separated song: drums give the beat, the harmonic stems the key. */
 function analyse(stems: Stems) {
-  const bpm = detectBpm(toMono(stems.drums[0], stems.drums[1]), SAMPLE_RATE)
+  const drums = drumsOf(stems)
+  const bpm = detectBpm(drums, SAMPLE_RATE)
+  const grid = gridOf(drums, bpm)
   const key = detectKey(sumToMono([stems.bass, stems.other, stems.piano, stems.guitar]), SAMPLE_RATE)
-  return { bpm, key }
+  return { bpm, key, grid }
 }
 
 /** Waits a frame so the "analysing" message paints before the blocking work. */
@@ -47,7 +63,10 @@ const nextFrame = () => new Promise<void>((r) => setTimeout(r, 30))
 function autoMatch(a: Song, b: Song) {
   const rate = a.bpm && b.bpm ? clamp(tempoRatio(a.bpm, b.bpm), RATE_MIN, RATE_MAX) : 1
   const semitones = a.key && b.key ? semitoneShift(a.key, b.key) : 0
-  return { rate: Math.round(rate * 1000) / 1000, semitones }
+  const rounded = Math.round(rate * 1000) / 1000
+  // First downbeat of A on a downbeat of B.
+  const offset = a.grid && b.grid ? alignOffset(a.grid, b.grid, rounded, OFFSET_RANGE) : 0
+  return { rate: rounded, semitones, offset: Math.round(offset * 1000) / 1000 }
 }
 
 export default function Mashup() {
@@ -88,12 +107,11 @@ export default function Mashup() {
 
   const load = useCallback(
     async (deck: Deck, fileName: string, stems: Stems) => {
-      setSong(deck, { fileName, stems, bpm: null, key: null })
+      setSong(deck, { fileName, stems, bpm: null, key: null, grid: null })
       setAnalysing(deck)
       await nextFrame()
       try {
-        const { bpm, key } = analyse(stems)
-        setSong(deck, { fileName, stems, bpm, key })
+        setSong(deck, { fileName, stems, ...analyse(stems) })
       } finally {
         setAnalysing(null)
       }
@@ -138,7 +156,7 @@ export default function Mashup() {
     setRateA(m.rate)
     setSemA(m.semitones)
     setSemB(0)
-    setOffset(0)
+    setOffset(m.offset)
   }, [a, b])
   useEffect(() => {
     if (pairKey) match()
@@ -268,6 +286,10 @@ export default function Mashup() {
   }
 
   const beat = b?.bpm ? 60 / b.bpm : 0.5
+  const nudge = (by: number) => setOffset((o) => clamp(Math.round((o + by) * 1000) / 1000, -OFFSET_RANGE, OFFSET_RANGE))
+  // Where the first downbeat of A falls in B.
+  const landing = a?.grid && b?.grid ? barBeat(b.grid, offset + firstDownbeat(a.grid) / rateA) : null
+  const nudgeClass = 'shrink-0 rounded px-2 py-0.5 text-xs text-accent hover:bg-violet-50 dark:hover:bg-violet-950/40'
   const busy = work !== null || analysing !== null
   const both = a && b && !analysing
   const toggleStem = (set: typeof setMixA) => (s: StemName) =>
@@ -284,7 +306,10 @@ export default function Mashup() {
       onFile={(f) => void onFile(deck, f)}
       onTakeStudio={() => studio.stems && void load(deck, studio.fileName, studio.stems)}
       onClear={() => setSong(deck, null)}
-      onBpm={(bpm) => setBpm(deck, bpm)}
+      onBpm={(bpm) => {
+        const song = deck === 'a' ? a : b
+        if (song) setBpm(deck, bpm, gridOf(drumsOf(song.stems), bpm))
+      }}
     />
   )
 
@@ -353,7 +378,10 @@ export default function Mashup() {
             </label>
             <label className="mt-2 flex items-center gap-3 text-sm">
               <span className="w-28 shrink-0">{t('mashup.offset')}</span>
-              <button type="button" onClick={() => setOffset((o) => clamp(o - beat, -OFFSET_RANGE, OFFSET_RANGE))} className="shrink-0 rounded px-2 py-0.5 text-xs text-accent hover:bg-violet-50 dark:hover:bg-violet-950/40">
+              <button type="button" onClick={() => nudge(-4 * beat)} className={nudgeClass}>
+                {t('mashup.barBack')}
+              </button>
+              <button type="button" onClick={() => nudge(-beat)} className={nudgeClass}>
                 {t('mashup.beatBack')}
               </button>
               <input
@@ -365,11 +393,19 @@ export default function Mashup() {
                 onChange={(e) => setOffset(Number(e.target.value))}
                 className="w-full accent-accent"
               />
-              <button type="button" onClick={() => setOffset((o) => clamp(o + beat, -OFFSET_RANGE, OFFSET_RANGE))} className="shrink-0 rounded px-2 py-0.5 text-xs text-accent hover:bg-violet-50 dark:hover:bg-violet-950/40">
+              <button type="button" onClick={() => nudge(beat)} className={nudgeClass}>
                 {t('mashup.beatForward')}
+              </button>
+              <button type="button" onClick={() => nudge(4 * beat)} className={nudgeClass}>
+                {t('mashup.barForward')}
               </button>
               <span className="w-16 text-right tabular-nums text-slate-600 dark:text-slate-400">{signed(Math.round(offset * 100) / 100)} s</span>
             </label>
+            {landing && (
+              <p className="mt-1 text-right text-xs text-slate-500" data-testid="bar-beat">
+                {t('mashup.barBeat', landing)}
+              </p>
+            )}
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
