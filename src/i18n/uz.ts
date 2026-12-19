@@ -105,6 +105,14 @@ export const uz: Dict = {
     export: 'Mashupni yuklab olish (WAV)',
     exporting: 'Tayyorlanmoqda…',
   },
+  sections: {
+    title: 'Bo‘laklar',
+    approx: 'taxminiy',
+    hint: 'Stemlardan avtomatik aniqlandi. Takrorlash uchun bo‘lakni bosing.',
+    pick: 'Aniqlangan bo‘lak',
+    none: 'Tanlang…',
+    kind: { intro: 'Kirish', verse: 'Kuplet', chorus: 'Naqarot', bridge: 'Ko‘prik', outro: 'Yakun' },
+  },
   about: {
     title: 'StemDeck haqida',
     p1: 'StemDeck musiqani ochiq HTDemucs modeli yordamida baraban, bas, vokal, gitara, pianino va boshqa qismlarga ajratadi. Hisob-kitob WebGPU orqali to‘liq brauzeringizda bajariladi.',

@@ -17,6 +17,7 @@ import { MashupPlayer, type Deck } from '../audio/mashup'
 import { renderMashup, type DeckSettings } from '../audio/mashup-export'
 import { computePeaks } from '../audio/peaks'
 import { RATE_MAX, RATE_MIN } from '../audio/stretch'
+import { detectSections, type Section } from '../audio/structure'
 import { barCount, offsetForBars, sectionRange } from '../audio/timeline'
 import { Progress } from '../components/Progress'
 import { DeckPanel, type DeckMix } from '../components/mashup/DeckPanel'
@@ -194,6 +195,8 @@ export default function Mashup() {
   const gridA = a?.grid ?? null
   const gridB = b?.grid ?? null
   const totalBars = gridB ? barCount(gridB, durB) : 0
+  const sectionsA = useMemo(() => (stemsA && gridA ? detectSections(stemsA, gridA) : []), [stemsA, gridA])
+  const sectionsB = useMemo(() => (stemsB && gridB ? detectSections(stemsB, gridB) : []), [stemsB, gridB])
   const range = sectionRange(gridB, startB, bars, durB)
   const section = bars !== null && gridB ? range : null
   const looping = useRef(false)
@@ -424,6 +427,17 @@ export default function Mashup() {
             <p className="text-sm font-medium">{t('mashup.section')}</p>
             {!(gridA && gridB) && <p className="mt-1 text-xs text-slate-500">{t('mashup.sectionNoGrid')}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+              {sectionsB.length > 0 && (
+                <SectionPick
+                  label={`B: ${t('sections.pick')}`}
+                  sections={sectionsB}
+                  testId="section-pick-b"
+                  onPick={(sec) => {
+                    setStartB(sec.startBar)
+                    setBars(sec.bars)
+                  }}
+                />
+              )}
               <label className="flex items-center gap-2">
                 <span>{t('mashup.startBar')}</span>
                 <input
@@ -448,13 +462,21 @@ export default function Mashup() {
                   className={`${fieldClass} w-auto dark:bg-slate-900`}
                 >
                   <option value="">{t('mashup.whole')}</option>
-                  {LENGTHS.map((n) => (
+                  {(bars !== null && !(LENGTHS as readonly number[]).includes(bars) ? [...LENGTHS, bars] : LENGTHS).map((n) => (
                     <option key={n} value={n}>
                       {n}
                     </option>
                   ))}
                 </select>
               </label>
+              {sectionsA.length > 0 && gridB && (
+                <SectionPick
+                  label={`A: ${t('sections.pick')}`}
+                  sections={sectionsA}
+                  testId="section-pick-a"
+                  onPick={(sec) => setBarA(sec.startBar)}
+                />
+              )}
               <label className="flex items-center gap-2">
                 <span>{t('mashup.barA')}</span>
                 <input
@@ -560,5 +582,43 @@ export default function Mashup() {
         </div>
       )}
     </main>
+  )
+}
+
+/** Picks a detected section; the select resets so the manual fields stay the source of truth. */
+function SectionPick({
+  label,
+  sections,
+  testId,
+  onPick,
+}: {
+  label: string
+  sections: Section[]
+  testId: string
+  onPick: (s: Section) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <label className="flex items-center gap-2">
+      <span>
+        {label} <span className="text-xs text-slate-500">({t('sections.approx')})</span>
+      </span>
+      <select
+        value=""
+        data-testid={testId}
+        onChange={(e) => {
+          const sec = sections[Number(e.target.value)]
+          if (sec) onPick(sec)
+        }}
+        className="rounded border border-slate-300 bg-transparent px-2 py-1 text-sm dark:border-slate-700 dark:bg-slate-900"
+      >
+        <option value="">{t('sections.none')}</option>
+        {sections.map((sec, i) => (
+          <option key={sec.startBar} value={i}>
+            {t(`sections.kind.${sec.kind}`)} {sec.letter} · {sec.startBar}–{sec.startBar + sec.bars - 1}
+          </option>
+        ))}
+      </select>
+    </label>
   )
 }

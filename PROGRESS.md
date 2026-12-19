@@ -1,7 +1,15 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.4 (`plans/pending/v0.4.md`): Phase 13, bo'laklarni avtomatik topish (`audio/structure`, `detectSections`). Keyin retseptlar (14), demo GIF va v0.4.0 (15).
+- v0.4 (`plans/pending/v0.4.md`): Phase 14, mix retseptlari (tayyorlari + o'z mixini localStorage'da saqlash). Keyin demo GIF va v0.4.0 (15).
+
+## 2026-12-19 (Phase 13, avtomatik bo'laklar)
+- `audio/structure`: 4 taktli bloklar, xroma + energiya belgilari, o'z-o'ziga o'xshashlik matritsasi va shaxmat yadroli yangilik egri chizig'i; o'xshash bloklar bir harfga guruhlanadi, turi (intro/verse/chorus/bridge/outro) evristika bilan. `detectSections(stems, grid)`; 5 ta test.
+- Practice: `SectionLabels` lentasi ("taxminiy" belgisi bilan); bo'lakni bosish loop'ni shu oraliqqa qo'yadi.
+- Mashup: A va B uchun "Aniqlangan bo'lak" tanlovi; B boshlang'ich takti va uzunligini, A taktini to'ldiradi, qo'lda o'zgartirish saqlanadi.
+- i18n: `sections` bloki (en/uz/ru).
+- Tekshiruv: typecheck, vitest 60/60, build, Playwright 6/6 (sof tonli e2e'da lenta bo'lsa bosiladi, bo'lmasa o'tkaziladi; sahifa xatosi yo'q). Lentani bosish faqat haqiqiy qo'shiqda qo'lda tekshiriladi.
+- Eslatma: vitest Git Bash'dan (`/c/...`) ishga tushirilsa hamma suite "no tests" bilan yiqiladi; avvalgi "tasodifiy" nosozlik shu edi. PowerShell'da `C:\` dan ishlating.
 
 ## 2026-12-19 (Phase 11, vokal modeli spike)
 - monteslu'ning `htdemucs_ft_vocals` (fp16, 87.7 MB) va 6 stemli model bir xil qo'shiqda, bo'lakma-bo'lak navbatma-navbat (WebGPU, RTX 3090) o'lchandi: `spike/vocals/`.

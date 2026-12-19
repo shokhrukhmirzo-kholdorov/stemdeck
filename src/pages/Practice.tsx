@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { detectBpm, detectGrid, toMono } from '../audio/analysis'
 import { PRESETS, presetFor, type PresetId } from '../audio/effects'
 import { baseName, downloadBlob } from '../audio/format'
 import { effectiveGains } from '../audio/mix'
 import { renderPractice } from '../audio/practice-export'
 import { StretchPlayer, type Loop } from '../audio/stretch'
+import { detectSections, type Section } from '../audio/structure'
 import { LoopBar } from '../components/practice/LoopBar'
 import { Presets } from '../components/practice/Presets'
+import { SectionLabels } from '../components/practice/SectionLabels'
 import { TempoPitch } from '../components/practice/TempoPitch'
 import { StemRow } from '../components/studio/StemRow'
 import { Transport } from '../components/studio/Transport'
@@ -34,6 +37,20 @@ export default function Practice() {
   const [exportError, setExportError] = useState<string | null>(null)
   const [loop, setLoop] = useState<Loop | null>(null)
   const markA = useRef<number | null>(null)
+  const [sections, setSections] = useState<Section[]>([])
+
+  // Section detection runs after the first paint; without a beat grid there are no labels.
+  useEffect(() => {
+    setSections([])
+    if (!stems) return
+    const id = setTimeout(() => {
+      const drums = toMono(stems.drums[0], stems.drums[1])
+      const bpm = detectBpm(drums, SAMPLE_RATE)
+      const grid = bpm ? detectGrid(drums, SAMPLE_RATE, bpm) : null
+      setSections(grid ? detectSections(stems, grid) : [])
+    }, 0)
+    return () => clearTimeout(id)
+  }, [stems])
 
   // Settings are read when a player is created, without recreating it on change.
   const settings = useRef({ rate, semitones, reverb })
@@ -248,6 +265,7 @@ export default function Practice() {
               {t('practice.error', { message: exportError })}
             </p>
           )}
+          <SectionLabels sections={sections} duration={duration} loop={loop} onLoop={applyLoop} />
           <LoopBar
             loop={loop}
             position={position}

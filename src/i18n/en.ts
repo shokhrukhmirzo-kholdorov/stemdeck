@@ -103,6 +103,14 @@ export const en = {
     export: 'Download mashup (WAV)',
     exporting: 'Rendering…',
   },
+  sections: {
+    title: 'Sections',
+    approx: 'approximate',
+    hint: 'Detected automatically from the stems. Click a section to loop it.',
+    pick: 'Detected section',
+    none: 'Choose…',
+    kind: { intro: 'Intro', verse: 'Verse', chorus: 'Chorus', bridge: 'Bridge', outro: 'Outro' },
+  },
   about: {
     title: 'About StemDeck',
     p1: 'StemDeck splits music into drums, bass, vocals, guitar, piano and other with the open HTDemucs model, running fully in your browser with WebGPU.',

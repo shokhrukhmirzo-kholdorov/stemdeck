@@ -57,6 +57,13 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
   await page.getByRole('button', { name: /play/i }).first().click()
   await page.waitForTimeout(500)
 
+  // Section labels need a beat grid; a plain tone may have none, so the strip is optional here.
+  const labels = page.getByTestId('section-labels').getByRole('button')
+  if ((await labels.count()) > 0) {
+    await labels.first().click()
+    await expect(labels.first()).toHaveAttribute('aria-pressed', 'true')
+  }
+
   const bar = (await page.getByTestId('loop-bar').boundingBox())!
   await page.mouse.move(bar.x + bar.width * 0.3, bar.y + bar.height / 2)
   await page.mouse.down()
