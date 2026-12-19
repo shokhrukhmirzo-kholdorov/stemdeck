@@ -2,6 +2,8 @@
 
 **English** · [O'zbekcha](README.uz.md) · [Русский](README.ru.md)
 
+[![Live demo](https://img.shields.io/badge/demo-live-6d28d9)](https://shokhrukhmirzo-kholdorov.github.io/stemdeck/) [![Release](https://img.shields.io/github/v/release/shokhrukhmirzo-kholdorov/stemdeck)](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/releases/latest) [![CI](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/actions/workflows/deploy.yml/badge.svg)](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/actions/workflows/deploy.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Split any song into stems in your browser, then practice with them.**
 No server, no upload, no account. Free and open source (MIT).
 

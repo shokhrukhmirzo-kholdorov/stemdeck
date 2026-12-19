@@ -2,6 +2,8 @@
 
 [English](README.md) · [O'zbekcha](README.uz.md) · **Русский**
 
+[![Live demo](https://img.shields.io/badge/demo-live-6d28d9)](https://shokhrukhmirzo-kholdorov.github.io/stemdeck/) [![Release](https://img.shields.io/github/v/release/shokhrukhmirzo-kholdorov/stemdeck)](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/releases/latest) [![CI](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/actions/workflows/deploy.yml/badge.svg)](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/actions/workflows/deploy.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Разделите любую песню на стемы прямо в браузере и занимайтесь с ними.**
 Без сервера, без загрузки файлов, без аккаунта. Бесплатно и с открытым кодом (MIT).
 

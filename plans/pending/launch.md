@@ -119,7 +119,7 @@ Files to touch: `PROGRESS.md`, rejani arxivlash
 ## Progress
 | Phase | Status |
 | --- | --- |
-| 25 Repo sayqali | kutilmoqda |
+| 25 Repo sayqali | bajarildi |
 | 26 Ijtimoiy preview | kutilmoqda |
 | 27 Demo GIF + push | kutilmoqda |
 | 28 E'lon matnlari | kutilmoqda |

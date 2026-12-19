@@ -1,0 +1,51 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Please do not attach copyrighted audio. A description of the file (length, format) is enough.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Studio
+        2. Drop a 4-minute MP3
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 131, Firefox 133, Safari 18...
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: OS and GPU
+      placeholder: Windows 11, NVIDIA RTX 3060 / macOS 15, M2
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Separation backend (shown in Studio)
+      options:
+        - WebGPU
+        - WASM (slower)
+        - Not sure
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Open DevTools (F12), Console tab, and paste any red lines.
+      render: text

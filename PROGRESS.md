@@ -1,7 +1,14 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.6 tugadi (reja arxivda: `plans/archive/v0.6.md`). Keyingi reja (v0.7) hali tuzilmagan.
+- Tanitish rejasi (`plans/pending/launch.md`): keyingisi Phase 26 (OG rasm va meta teglar).
+
+## 2026-12-19 (Phase 25, repo sayqali)
+- GitHub API: 12 ta topic va Discussions yoqildi.
+- `.github/ISSUE_TEMPLATE`: bug (brauzer, qurilma, backend, konsol xatolari), feature, config (bo'sh issue o'chiq, savollar Discussions'ga).
+- `CONTRIBUTING.md`: sozlash, PR oldidan tekshiruvlar, loyiha qoidalari, tuzilma.
+- README (en/uz/ru): demo, release, CI, litsenziya badge'lari.
+- Tekshiruv: build.
 
 ## 2026-12-19 (Phase 24, v0.6.0)
 - README (en/uz/ru): mikrofon yozuvi (faqat xotirada, quloqchin tavsiya) va tezlik trenajori.

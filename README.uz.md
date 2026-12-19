@@ -2,6 +2,8 @@
 
 [English](README.md) · **O'zbekcha** · [Русский](README.ru.md)
 
+[![Live demo](https://img.shields.io/badge/demo-live-6d28d9)](https://shokhrukhmirzo-kholdorov.github.io/stemdeck/) [![Release](https://img.shields.io/github/v/release/shokhrukhmirzo-kholdorov/stemdeck)](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/releases/latest) [![CI](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/actions/workflows/deploy.yml/badge.svg)](https://github.com/shokhrukhmirzo-kholdorov/stemdeck/actions/workflows/deploy.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 **Istalgan qo'shiqni brauzerning o'zida stemlarga ajrating va ular bilan mashq qiling.**
 Server yo'q, fayl hech qayerga yuklanmaydi, akkaunt kerak emas. Bepul va ochiq manbali (MIT).
 
