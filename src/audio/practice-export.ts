@@ -1,6 +1,7 @@
 import { SAMPLE_RATE, STEMS, type StemName } from '../engine/constants';
 import type { StemSet } from './mashup-export';
 import { StretchPlayer, type Loop } from './stretch';
+import { mixTake, resampleNearest } from './take';
 import { applyFades } from './timeline';
 
 export interface PracticeSettings {
@@ -11,6 +12,8 @@ export interface PracticeSettings {
   reverb: number;
   /** Only this section is rendered when set; otherwise the whole song. */
   loop: Loop | null;
+  /** A recorded take mixed over the song; `songStart` is its latency-corrected song position. */
+  take?: { samples: Float32Array; sampleRate: number; songStart: number; gain: number };
 }
 
 /** Fade at the edges of a rendered section, so a cut does not click (10 ms). */
@@ -47,6 +50,10 @@ export async function renderPractice(p: PracticeSettings): Promise<[Float32Array
   await player.play(0);
   const buf = await ctx.startRendering();
   const out: [Float32Array, Float32Array] = [buf.getChannelData(0), buf.getChannelData(1)];
+  if (p.take && p.take.gain > 0) {
+    const samples = resampleNearest(p.take.samples, p.take.sampleRate, SAMPLE_RATE);
+    mixTake(out, samples, Math.round(((p.take.songStart - start) / p.rate) * SAMPLE_RATE), p.take.gain);
+  }
   if (p.loop) applyFades(out, FADE_SAMPLES);
   return out;
 }

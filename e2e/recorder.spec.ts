@@ -91,3 +91,50 @@ test('calibration measures a known loopback delay', async ({ page }) => {
   console.log('loopback latency (ms):', ls.map((l) => (l * 1000).toFixed(1)).join(', '))
   expect(Math.max(...ls) - Math.min(...ls)).toBeLessThan(0.01)
 })
+
+const ENGINE = resolve(import.meta.dirname, '../src/engine')
+
+async function serveEngine(page: Page) {
+  await page.route('**/__engine/*', (route) => {
+    const name = new URL(route.request().url()).pathname.split('/').pop()!
+    const source = readFileSync(resolve(ENGINE, `${name}.ts`), 'utf8')
+    const js = ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, verbatimModuleSyntax: true },
+    }).outputText
+    return route.fulfill({ contentType: 'text/javascript', body: js })
+  })
+}
+
+test('Practice records a take over the song and keeps it', async ({ page }) => {
+  await serveEngine(page)
+  await page.goto('./#/studio')
+
+  // Eight seconds of quiet sine stems, saved through the engine: no model needed.
+  await page.evaluate(`(async () => {
+    const { library } = await import('/__engine/library')
+    const { STEMS } = await import('/__engine/constants')
+    const frames = 44100 * 8
+    const stems = {}
+    STEMS.forEach((s, k) => {
+      const l = new Float32Array(frames)
+      for (let i = 0; i < frames; i++) l[i] = Math.sin((i + k) * 0.05) * 0.1
+      stems[s] = [l, l.slice()]
+    })
+    await library.save('take-song.wav', stems, 44100)
+  })()`)
+  await page.reload()
+  await page.getByTestId('library-song').getByRole('button', { name: 'Open' }).click()
+  await expect(page.getByTestId('stem-row')).toHaveCount(6)
+
+  await page.goto('./#/practice')
+  await expect(page.getByTestId('practice-ready')).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('take-row')).toHaveCount(0)
+
+  const record = page.getByTestId('record-toggle')
+  await record.click()
+  await expect(record).toContainText('Stop')
+  await page.waitForTimeout(1500)
+  await record.click()
+  await expect(record).toContainText('Record')
+  await expect(page.getByTestId('take-row')).toBeVisible()
+})

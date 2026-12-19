@@ -1,7 +1,14 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 22: Practice'da yozib olish (`RecordPanel`, kechikish tuzatilgan ijro, eksportga qo'shish).
+- Phase 23: tezlik trenajori (har loop o'tishida tempo bosqichma-bosqich oshadi).
+
+## 2026-12-19 (Phase 22, Practice'da yozib olish)
+- `audio/take`: take qo'shiq vaqtiga bog'lanadi (`takeSongStart`: count-in kesiladi, kechikish ayiriladi, tempo hisobga olinadi). `takeSchedule` ijro uchun bo'lak va siljishni hisoblaydi, `mixTake` eksport miksiga qo'shadi. `TakeVoice` qo'shiq bilan sinxron ijro qiladi (play, seek, loop, tempo). 11 ta test.
+- `RecordPanel`: Yozish/To'xtatish, take qatori (ovoz balandligi, o'chirish, eksportga qo'shish; yangi yozuv eskisini almashtiradi), kalibrlash, ±ms surish, quloqchin maslahati, mikrofon xatolari. Yozuv loop boshidan count-in bilan boshlanadi va bitta o'tishdan keyin yoki qo'shiq oxirida o'zi to'xtaydi.
+- Take faqat yozilgan tempoda eshitiladi (boshqa tempoda ogohlantirish). Take faqat xotirada.
+- i18n: `practice.record` … `calibrationFailed` (en/uz/ru). E2E: soxta mikrofon bilan Practice'da yozib, take qatori paydo bo'lishi.
+- Tekshiruv: typecheck, vitest 106/106, build, Playwright 11/11.
 
 ## 2026-12-19 (Phase 21, mikrofon va kechikish spike)
 - `audio/recorder`: AudioWorklet orqali xom mono PCM, bo'laklar AudioContext soatiga (`currentFrame`) bog'langan; `openMic` ovoz ishlovlarisiz, xatolar `denied`/`missing`/`unsupported`.
