@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vite/
+*.log
+.env
+.env.*
+# spike: katta model va audio fayllar repoga tushmaydi
+spike/public/models/
+spike/public/audio/
+spike/out/
+test-results/
+playwright-report/

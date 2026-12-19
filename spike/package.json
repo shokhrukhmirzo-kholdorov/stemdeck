@@ -1,0 +1,15 @@
+{
+  "name": "stemdeck-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "gen-audio": "node gen-audio.mjs",
+    "run-spike": "node run-spike.mjs"
+  },
+  "devDependencies": {
+    "onnxruntime-web": "^1.31.1",
+    "playwright": "^1.66.1",
+    "vite": "^8.4.4"
+  }
+}

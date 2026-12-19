@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --color-accent: #6d28d9;
+  --color-accent-soft: #8b5cf6;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
