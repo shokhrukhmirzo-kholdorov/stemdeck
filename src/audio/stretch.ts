@@ -17,11 +17,20 @@ export interface Loop {
  * (12 channels, a stereo pair per stem), so tempo and pitch change without
  * the stems drifting apart. A splitter after the node feeds per-stem gains.
  */
+export interface StretchOptions {
+  /** Shared context (e.g. the mashup's, or an OfflineAudioContext for export). */
+  ctx?: BaseAudioContext;
+  /** Where the player's output goes; defaults to ctx.destination. */
+  destination?: AudioNode;
+}
+
 export class StretchPlayer {
-  readonly ctx: AudioContext;
+  readonly ctx: BaseAudioContext;
   readonly duration: number;
   private readonly node: StretchNode;
   private readonly gains: Record<StemName, GainNode>;
+  private readonly master: GainNode;
+  private readonly ownsCtx: boolean;
   private playing = false;
   private rate = 1;
   private semitones = 0;
@@ -30,12 +39,14 @@ export class StretchPlayer {
   private anchor = 0;
   private anchorAt = 0;
 
-  private constructor(ctx: AudioContext, node: StretchNode, duration: number) {
+  private constructor(ctx: BaseAudioContext, node: StretchNode, duration: number, opts: StretchOptions) {
     this.ctx = ctx;
     this.node = node;
     this.duration = duration;
+    this.ownsCtx = !opts.ctx;
     const master = ctx.createGain();
-    master.connect(ctx.destination);
+    master.connect(opts.destination ?? ctx.destination);
+    this.master = master;
     const splitter = ctx.createChannelSplitter(STEMS.length * 2);
     node.connect(splitter);
     this.gains = {} as Record<StemName, GainNode>;
@@ -50,8 +61,11 @@ export class StretchPlayer {
     });
   }
 
-  static async create(stems: Record<StemName, readonly [Float32Array, Float32Array]>): Promise<StretchPlayer> {
-    const ctx = new AudioContext({ sampleRate: SAMPLE_RATE });
+  static async create(
+    stems: Record<StemName, readonly [Float32Array, Float32Array]>,
+    opts: StretchOptions = {},
+  ): Promise<StretchPlayer> {
+    const ctx = opts.ctx ?? new AudioContext({ sampleRate: SAMPLE_RATE });
     try {
       // One (unconnected) input: the processor then reads the stored buffers.
       const node = await SignalsmithStretch(ctx, {
@@ -62,9 +76,9 @@ export class StretchPlayer {
       const channels = STEMS.flatMap((s) => [stems[s][0], stems[s][1]]);
       await node.addBuffers(channels);
       await node.schedule({ active: false, input: 0, rate: 1, semitones: 0 });
-      return new StretchPlayer(ctx, node, channels[0].length / SAMPLE_RATE);
+      return new StretchPlayer(ctx, node, channels[0].length / SAMPLE_RATE, opts);
     } catch (e) {
-      void ctx.close();
+      if (!opts.ctx && ctx instanceof AudioContext) void ctx.close();
       throw e;
     }
   }
@@ -79,19 +93,20 @@ export class StretchPlayer {
 
   get currentTime(): number {
     let t = this.anchor;
-    if (this.playing) t += (this.ctx.currentTime - this.anchorAt) * this.rate;
+    if (this.playing) t += Math.max(0, this.ctx.currentTime - this.anchorAt) * this.rate;
     const l = this.loop;
     if (l && t >= l.end) t = l.start + ((t - l.start) % (l.end - l.start));
     return clamp(t, 0, this.duration);
   }
 
-  async play(): Promise<void> {
+  /** Starts playback now, or at context time `at` (for starting several players in sync). */
+  async play(at?: number): Promise<void> {
     if (this.playing) return;
-    if (this.ctx.state === 'suspended') await this.ctx.resume();
+    if (this.ctx instanceof AudioContext && this.ctx.state === 'suspended') await this.ctx.resume();
     if (this.anchor >= this.duration) this.anchor = this.loop?.start ?? 0;
-    this.anchorAt = this.ctx.currentTime;
+    this.anchorAt = at ?? this.ctx.currentTime;
     this.playing = true;
-    void this.node.schedule({ active: true, input: this.anchor, rate: this.rate });
+    void this.node.schedule({ active: true, input: this.anchor, rate: this.rate, output: at });
   }
 
   pause(): void {
@@ -131,14 +146,25 @@ export class StretchPlayer {
     }
   }
 
-  setGain(stem: StemName, value: number): void {
-    this.gains[stem].gain.setTargetAtTime(value, this.ctx.currentTime, 0.01);
+  /** `immediate` sets the value at once (needed before offline rendering starts). */
+  setGain(stem: StemName, value: number, immediate = false): void {
+    const g = this.gains[stem].gain;
+    if (immediate) g.value = value;
+    else g.setTargetAtTime(value, this.ctx.currentTime, 0.01);
+  }
+
+  /** Overall level of this player (used by the mashup's crossfader). */
+  setVolume(value: number, immediate = false): void {
+    const g = this.master.gain;
+    if (immediate) g.value = value;
+    else g.setTargetAtTime(value, this.ctx.currentTime, 0.01);
   }
 
   dispose(): void {
     this.playing = false;
     this.node.disconnect();
-    void this.ctx.close();
+    this.master.disconnect();
+    if (this.ownsCtx && this.ctx instanceof AudioContext) void this.ctx.close();
   }
 
   private reanchor(): void {

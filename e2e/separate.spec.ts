@@ -12,7 +12,7 @@ const MODEL = resolve('spike/public/models/htdemucs_6s.onnx')
 
 test('a dropped file is split into six playable stems', async ({ page }) => {
   test.skip(!existsSync(MODEL), 'local model file not found')
-  test.setTimeout(180_000)
+  test.setTimeout(400_000)
 
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
@@ -63,6 +63,19 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
   await page.mouse.move(bar.x + bar.width * 0.7, bar.y + bar.height / 2, { steps: 5 })
   await page.mouse.up()
   await expect(page.getByTestId('loop-range')).toHaveText(/0:01\s*–\s*0:03/)
+
+  // Mashup: song A comes from the Studio, song B is separated in place.
+  await page.goto('./#/mashup')
+  await page.getByTestId('slot-a').getByRole('button', { name: 'Use the song from the Studio' }).click()
+  await expect(page.getByTestId('slot-a')).toContainText('tone.wav')
+  await page.getByTestId('slot-b').getByTestId('file-input').setInputFiles({ name: 'tone-b.wav', mimeType: 'audio/wav', buffer: wav })
+  await expect(page.getByTestId('slot-b')).toContainText('tone-b.wav', { timeout: 120_000 })
+  await expect(page.getByTestId('mashup-controls')).toBeVisible({ timeout: 30_000 })
+  await page.getByTestId('mashup-controls').getByRole('button', { name: /play/i }).first().click()
+  await page.waitForTimeout(500)
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download mashup (WAV)' }).click()
+  expect((await download).suggestedFilename()).toBe('mashup-tone-tone-b.wav')
   expect(errors).toEqual([])
   server.close()
 })

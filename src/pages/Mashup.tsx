@@ -1,0 +1,410 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { detectBpm, detectKey, semitoneShift, sumToMono, tempoRatio, toMono } from '../audio/analysis'
+import { baseName, downloadBlob, formatTime } from '../audio/format'
+import { MashupPlayer, type Deck } from '../audio/mashup'
+import { renderMashup, type DeckSettings } from '../audio/mashup-export'
+import { RATE_MAX, RATE_MIN } from '../audio/stretch'
+import { Progress } from '../components/Progress'
+import { DeckPanel, type DeckMix } from '../components/mashup/DeckPanel'
+import { Slot } from '../components/mashup/Slot'
+import { Transport } from '../components/studio/Transport'
+import { SAMPLE_RATE, STEMS, type StemName } from '../engine/constants'
+import { decodeFile } from '../engine/decode'
+import { separate, type Stems } from '../engine/separator'
+import { encodeWav } from '../engine/wav'
+import { useMashupStore, type Song } from '../store/useMashupStore'
+import { useSessionStore } from '../store/useSessionStore'
+
+const MAX_SECONDS = 8 * 60
+const OFFSET_RANGE = 60
+
+type Phase = 'decode' | 'download' | 'init' | 'separate'
+interface Work {
+  deck: Deck
+  phase: Phase
+  done: number
+  total: number
+}
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
+const mixOf = (only: (s: StemName) => boolean): DeckMix => ({
+  on: Object.fromEntries(STEMS.map((s) => [s, only(s)])) as Record<StemName, boolean>,
+  volume: 1,
+})
+const gainsOf = (m: DeckMix) => Object.fromEntries(STEMS.map((s) => [s, m.on[s] ? 1 : 0])) as Record<StemName, number>
+
+/** Tempo and key of a separated song: drums give the beat, the harmonic stems the key. */
+function analyse(stems: Stems) {
+  const bpm = detectBpm(toMono(stems.drums[0], stems.drums[1]), SAMPLE_RATE)
+  const key = detectKey(sumToMono([stems.bass, stems.other, stems.piano, stems.guitar]), SAMPLE_RATE)
+  return { bpm, key }
+}
+
+/** Waits a frame so the "analysing" message paints before the blocking work. */
+const nextFrame = () => new Promise<void>((r) => setTimeout(r, 30))
+
+function autoMatch(a: Song, b: Song) {
+  const rate = a.bpm && b.bpm ? clamp(tempoRatio(a.bpm, b.bpm), RATE_MIN, RATE_MAX) : 1
+  const semitones = a.key && b.key ? semitoneShift(a.key, b.key) : 0
+  return { rate: Math.round(rate * 1000) / 1000, semitones }
+}
+
+export default function Mashup() {
+  const { t } = useTranslation()
+  const { a, b, setSong, setBpm } = useMashupStore()
+  const studio = useSessionStore()
+
+  const [work, setWork] = useState<Work | null>(null)
+  const [analysing, setAnalysing] = useState<Deck | null>(null)
+  const [note, setNote] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [backend, setBackend] = useState<'webgpu' | 'wasm' | null>(null)
+  const [elapsed, setElapsed] = useState(0)
+  const abort = useRef<AbortController | null>(null)
+
+  const [rateA, setRateA] = useState(1)
+  const [semA, setSemA] = useState(0)
+  const [semB, setSemB] = useState(0)
+  const [offset, setOffset] = useState(0)
+  const [mixA, setMixA] = useState<DeckMix>(() => mixOf((s) => s === 'vocals'))
+  const [mixB, setMixB] = useState<DeckMix>(() => mixOf((s) => s !== 'vocals'))
+
+  const player = useRef<MashupPlayer | null>(null)
+  const [ready, setReady] = useState(false)
+  const [playing, setPlaying] = useState(false)
+  const [position, setPosition] = useState(0)
+  const [exporting, setExporting] = useState(false)
+
+  useEffect(() => () => abort.current?.abort(), [])
+
+  useEffect(() => {
+    if (!work) return
+    setElapsed(0)
+    const started = Date.now()
+    const id = setInterval(() => setElapsed((Date.now() - started) / 1000), 500)
+    return () => clearInterval(id)
+  }, [work?.deck]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const load = useCallback(
+    async (deck: Deck, fileName: string, stems: Stems) => {
+      setSong(deck, { fileName, stems, bpm: null, key: null })
+      setAnalysing(deck)
+      await nextFrame()
+      try {
+        const { bpm, key } = analyse(stems)
+        setSong(deck, { fileName, stems, bpm, key })
+      } finally {
+        setAnalysing(null)
+      }
+    },
+    [setSong],
+  )
+
+  const onFile = async (deck: Deck, file: File) => {
+    abort.current?.abort()
+    const ctl = new AbortController()
+    abort.current = ctl
+    setNote(null)
+    setError(null)
+    setBackend(null)
+    setWork({ deck, phase: 'decode', done: 0, total: 1 })
+    try {
+      const audio = await decodeFile(file)
+      if (audio.left.length / audio.sampleRate > MAX_SECONDS) {
+        setWork(null)
+        setNote(t('mashup.tooLong'))
+        return
+      }
+      const stems = await separate(audio, {
+        signal: ctl.signal,
+        onBackend: setBackend,
+        onProgress: (phase, done, total) => setWork({ deck, phase, done, total }),
+      })
+      setWork(null)
+      await load(deck, file.name, stems)
+    } catch (e) {
+      setWork(null)
+      if (e instanceof DOMException && e.name === 'AbortError') setNote(t('studio.cancelled'))
+      else setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
+  // Songs changed: start again from the automatic match.
+  const pairKey = a && b && !analysing ? `${a.fileName}|${b.fileName}|${a.bpm}|${b.bpm}` : ''
+  const match = useCallback(() => {
+    if (!a || !b) return
+    const m = autoMatch(a, b)
+    setRateA(m.rate)
+    setSemA(m.semitones)
+    setSemB(0)
+    setOffset(0)
+  }, [a, b])
+  useEffect(() => {
+    if (pairKey) match()
+  }, [pairKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // One player per pair of songs.
+  const stemsA = a?.stems
+  const stemsB = b?.stems
+  useEffect(() => {
+    if (!stemsA || !stemsB) return
+    let cancelled = false
+    let p: MashupPlayer | null = null
+    setReady(false)
+    setPlaying(false)
+    setPosition(0)
+    MashupPlayer.create(stemsA, stemsB).then(
+      (created) => {
+        if (cancelled) return created.dispose()
+        p = created
+        player.current = created
+        setReady(true)
+      },
+      (e: unknown) => !cancelled && setError(t('mashup.error', { message: e instanceof Error ? e.message : String(e) })),
+    )
+    return () => {
+      cancelled = true
+      p?.dispose()
+      player.current = null
+      setReady(false)
+    }
+  }, [stemsA, stemsB]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (ready) player.current?.setRateA(rateA)
+  }, [ready, rateA])
+  useEffect(() => {
+    if (ready) player.current?.setOffset(offset)
+  }, [ready, offset])
+  useEffect(() => {
+    if (ready) player.current?.setSemitones('a', semA)
+  }, [ready, semA])
+  useEffect(() => {
+    if (ready) player.current?.setSemitones('b', semB)
+  }, [ready, semB])
+  useEffect(() => {
+    const p = player.current
+    if (!ready || !p) return
+    for (const s of STEMS) p.setGain('a', s, mixA.on[s] ? 1 : 0)
+    p.setVolume('a', mixA.volume)
+  }, [ready, mixA])
+  useEffect(() => {
+    const p = player.current
+    if (!ready || !p) return
+    for (const s of STEMS) p.setGain('b', s, mixB.on[s] ? 1 : 0)
+    p.setVolume('b', mixB.volume)
+  }, [ready, mixB])
+
+  // Playhead loop.
+  useEffect(() => {
+    if (!playing) return
+    let id = 0
+    const tick = () => {
+      const p = player.current
+      if (!p) return
+      if (p.currentTime >= p.duration) {
+        p.pause()
+        p.seek(0)
+        setPlaying(false)
+        setPosition(0)
+        return
+      }
+      setPosition(p.currentTime)
+      id = requestAnimationFrame(tick)
+    }
+    id = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(id)
+  }, [playing])
+
+  const toggle = useCallback(() => {
+    const p = player.current
+    if (!p) return
+    if (p.isPlaying) {
+      p.pause()
+      setPlaying(false)
+    } else {
+      void p.play().then(() => setPlaying(true))
+    }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if (el.tagName === 'INPUT' || el.tagName === 'BUTTON' || el.isContentEditable) return
+      if (e.code === 'Space') {
+        e.preventDefault()
+        toggle()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [toggle])
+
+  const seek = (time: number) => {
+    player.current?.seek(time)
+    setPosition(time)
+  }
+
+  const exportWav = async () => {
+    if (!a || !b) return
+    setExporting(true)
+    try {
+      const deck = (song: Song, mix: DeckMix, rate: number, semitones: number): DeckSettings => ({
+        stems: song.stems,
+        gains: gainsOf(mix),
+        rate,
+        semitones,
+        volume: mix.volume,
+      })
+      const [l, r] = await renderMashup({ a: deck(a, mixA, rateA, semA), b: deck(b, mixB, 1, semB), offset })
+      const blob = new Blob([encodeWav([l, r], SAMPLE_RATE)], { type: 'audio/wav' })
+      downloadBlob(blob, `mashup-${baseName(a.fileName)}-${baseName(b.fileName)}.wav`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setExporting(false)
+    }
+  }
+
+  const beat = b?.bpm ? 60 / b.bpm : 0.5
+  const busy = work !== null || analysing !== null
+  const both = a && b && !analysing
+  const toggleStem = (set: typeof setMixA) => (s: StemName) =>
+    set((m) => ({ ...m, on: { ...m.on, [s]: !m.on[s] } }))
+  const signed = (n: number) => (n > 0 ? `+${n}` : String(n))
+
+  const slot = (deck: Deck) => (
+    <Slot
+      deck={deck}
+      song={deck === 'a' ? a : b}
+      busy={work?.deck === deck || analysing === deck}
+      locked={busy && work?.deck !== deck && analysing !== deck}
+      canTakeStudio={studio.stems !== null && studio.sampleRate === SAMPLE_RATE}
+      onFile={(f) => void onFile(deck, f)}
+      onTakeStudio={() => studio.stems && void load(deck, studio.fileName, studio.stems)}
+      onClear={() => setSong(deck, null)}
+      onBpm={(bpm) => setBpm(deck, bpm)}
+    />
+  )
+
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-10">
+      <h1 className="text-3xl font-bold">{t('mashup.title')}</h1>
+      <p className="mt-2 text-slate-600 dark:text-slate-400">{t('mashup.lead')}</p>
+
+      <div className="mt-6 grid gap-4 md:grid-cols-2">
+        {slot('a')}
+        {slot('b')}
+      </div>
+
+      {work && (
+        <Progress
+          label={t(`studio.phase.${work.phase}`)}
+          done={work.done}
+          total={work.total}
+          bytes={work.phase === 'download'}
+          elapsed={t('studio.elapsed', { time: formatTime(elapsed) })}
+          backend={backend && t(`studio.backend.${backend}`)}
+          cancel={t('studio.cancel')}
+          onCancel={() => abort.current?.abort()}
+        />
+      )}
+
+      {note && (
+        <p className="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">{note}</p>
+      )}
+      {error && (
+        <p className="mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">{error}</p>
+      )}
+
+      {!both && !busy && <p className="mt-6 text-sm text-slate-500">{t('mashup.needBoth')}</p>}
+
+      {both && (
+        <div className="mt-8 space-y-4" data-testid="mashup-controls">
+          {!ready && !error && <p className="text-sm text-slate-500">{t('mashup.loading')}</p>}
+          <Transport playing={playing} position={position} duration={player.current?.duration ?? 0} onToggle={toggle} onSeek={seek} />
+
+          <div className="rounded-lg bg-white p-3 shadow-sm dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-slate-600 dark:text-slate-400">{t('mashup.matchHint')}</p>
+              <button
+                type="button"
+                onClick={match}
+                className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90"
+              >
+                {t('mashup.match')}
+              </button>
+            </div>
+            <label className="mt-3 flex items-center gap-3 text-sm">
+              <span className="w-28 shrink-0">{t('mashup.tempoA')}</span>
+              <input
+                type="range"
+                min={RATE_MIN}
+                max={RATE_MAX}
+                step={0.005}
+                value={rateA}
+                onChange={(e) => setRateA(Number(e.target.value))}
+                className="w-full accent-accent"
+              />
+              <span className="w-16 text-right tabular-nums text-slate-600 dark:text-slate-400">
+                {a.bpm ? `${Math.round(a.bpm * rateA)}` : `${Math.round(rateA * 100)}%`}
+              </span>
+            </label>
+            <label className="mt-2 flex items-center gap-3 text-sm">
+              <span className="w-28 shrink-0">{t('mashup.offset')}</span>
+              <button type="button" onClick={() => setOffset((o) => clamp(o - beat, -OFFSET_RANGE, OFFSET_RANGE))} className="shrink-0 rounded px-2 py-0.5 text-xs text-accent hover:bg-violet-50 dark:hover:bg-violet-950/40">
+                {t('mashup.beatBack')}
+              </button>
+              <input
+                type="range"
+                min={-OFFSET_RANGE}
+                max={OFFSET_RANGE}
+                step={0.05}
+                value={offset}
+                onChange={(e) => setOffset(Number(e.target.value))}
+                className="w-full accent-accent"
+              />
+              <button type="button" onClick={() => setOffset((o) => clamp(o + beat, -OFFSET_RANGE, OFFSET_RANGE))} className="shrink-0 rounded px-2 py-0.5 text-xs text-accent hover:bg-violet-50 dark:hover:bg-violet-950/40">
+                {t('mashup.beatForward')}
+              </button>
+              <span className="w-16 text-right tabular-nums text-slate-600 dark:text-slate-400">{signed(Math.round(offset * 100) / 100)} s</span>
+            </label>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
+            <DeckPanel
+              title={t('mashup.slotA')}
+              testId="deck-a"
+              mix={mixA}
+              semitones={semA}
+              pitchLabel={t('mashup.pitchA')}
+              onToggle={toggleStem(setMixA)}
+              onVolume={(v) => setMixA((m) => ({ ...m, volume: v }))}
+              onSemitones={setSemA}
+            />
+            <DeckPanel
+              title={t('mashup.slotB')}
+              testId="deck-b"
+              mix={mixB}
+              semitones={semB}
+              pitchLabel={t('mashup.pitchB')}
+              onToggle={toggleStem(setMixB)}
+              onVolume={(v) => setMixB((m) => ({ ...m, volume: v }))}
+              onSemitones={setSemB}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void exportWav()}
+            disabled={exporting}
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+          >
+            {exporting ? t('mashup.exporting') : t('mashup.export')}
+          </button>
+        </div>
+      )}
+    </main>
+  )
+}

@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Phase 6: Mashup (v0.2), alohida reja kerak: ikki qo'shiq stemlarini BPM/tonga moslab birlashtirish.
+- v0.3 g'oyalari (alohida reja kerak): fp16 tezkor rejim, mashup'da bir nechta bo'lak (sektsiya) tanlash, vaqt chizig'ida taktlar.
+
+## 2026-12-19 (Phase 6, v0.2.0)
+- Mashup sahifasi (`#/mashup`): ikki slot (fayl yoki Studio'dagi qo'shiq), 8 daqiqa cheklovi. A qo'shiq vokali B musiqasi ustiga.
+- Tahlil (`audio/analysis`): BPM drums stemidan, tonallik bass+other+piano+guitar'dan; A avtomatik B tempi va toniga moslanadi, qo'lda tempo, ton, siljish (±zarb) va stem tanlash.
+- Pleer `audio/mashup` (ikki Signalsmith tugun), eksport `audio/mashup-export` (OfflineAudioContext) WAV.
+- Tekshiruv: typecheck, vitest 30/30, build, Playwright 6/6 (Studio → Practice → Mashup → WAV oqimi lokal model bilan).
 
 ## 2026-12-19 (Phase 5, v0.1.0)
 - PWA: manifest, ikonalar (`scripts/make-icons.mjs`), o'z service worker'imiz (`sw-plugin.ts`, build hash'li kesh); ilova internetsiz qayta ochiladi, Practice ishlaydi.

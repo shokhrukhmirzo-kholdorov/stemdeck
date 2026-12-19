@@ -5,6 +5,7 @@ import { pageFromHash, useAppStore } from './store/useAppStore'
 
 const Studio = lazy(() => import('./pages/Studio'))
 const Practice = lazy(() => import('./pages/Practice'))
+const Mashup = lazy(() => import('./pages/Mashup'))
 const About = lazy(() => import('./pages/About'))
 
 export default function App() {
@@ -35,6 +36,7 @@ export default function App() {
         <Suspense fallback={<div className="h-40" />}>
           {page === 'studio' && <Studio />}
           {page === 'practice' && <Practice />}
+          {page === 'mashup' && <Mashup />}
           {page === 'about' && <About />}
         </Suspense>
       </main>

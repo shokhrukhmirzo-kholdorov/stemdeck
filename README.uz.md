@@ -15,9 +15,9 @@ Server yo'q, fayl hech qayerga yuklanmaydi, akkaunt kerak emas. Bepul va ochiq m
 
 - **Studio**: o'zingizga tegishli audio faylni tashlang va ochiq [HTDemucs](https://github.com/facebookresearch/demucs) modeli yordamida 6 ta stem oling: drums, bass, vocals, guitar, piano, other. Ularni o'chirish, yakka eshitish va aralashtirish mumkin; har bir stemni WAV, umumiy miksni yoki hammasini ZIP qilib yuklab olasiz.
 - **Practice**: qo'shiqni tonini o'zgartirmasdan 50% gacha sekinlashtiring yoki 150% gacha tezlashtiring, tonini ±6 yarim tongacha suring, istalgan bo'lakni takrorlang (polosada sichqoncha bilan tortib yoki `[` va `]` tugmalari bilan).
+- **Mashup**: bir qo‘shiqning vokalini boshqasining musiqasi ustiga qo‘ying. StemDeck ikkalasining tempi va tonalligini aniqlaydi, A qo‘shiqni B ga moslab cho‘zadi va transpozitsiya qiladi, vaqtni zarb bo‘yicha surish mumkin. Natijani WAV qilib yuklab oling.
 - **Internetsiz ishlaydi**: ilova sifatida o'rnatiladi (PWA). Birinchi tashrifdan keyin ilova ham, model ham qurilmangizda qoladi.
 - **Uch til**: ingliz, o'zbek, rus.
-- **Mashup**: v0.2 da rejalashtirilgan.
 
 ## Qanday ishlaydi va nega bepul
 

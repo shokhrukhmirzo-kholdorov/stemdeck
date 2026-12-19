@@ -2,10 +2,10 @@ import { create } from 'zustand'
 
 export type Lang = 'en' | 'uz' | 'ru'
 export type Theme = 'light' | 'dark'
-export type Page = 'studio' | 'practice' | 'about'
+export type Page = 'studio' | 'practice' | 'mashup' | 'about'
 
 export const LANGS: readonly Lang[] = ['en', 'uz', 'ru']
-export const PAGES: readonly Page[] = ['studio', 'practice', 'about']
+export const PAGES: readonly Page[] = ['studio', 'practice', 'mashup', 'about']
 
 const KEY = 'stemdeck.'
 
