@@ -9,7 +9,7 @@ Server yo'q, fayl hech qayerga yuklanmaydi, akkaunt kerak emas. Bepul va ochiq m
 
 **Sinab ko'ring:** https://shokhrukhmirzo-kholdorov.github.io/stemdeck/
 
-![StemDeck namoyishi: qo'shiq 6 ta stemga ajratiladi, keyin Practice'da sekinlashtiriladi, toni o'zgartiriladi va takrorlanadi](docs/demo.gif)
+![StemDeck namoyishi: qo'shiq 6 ta stemga ajratiladi, keyin Practice'da sekinlashtiriladi, toni o'zgartiriladi, tezlik trenajori bilan takrorlanadi, so'ng ikkinchi qo'shiq bilan mashup qilinadi](docs/demo.gif)
 
 <sub>Namoyishda shu maqsadda yaratilgan qisqa sintetik kuy ishlatilgan, mualliflik huquqi bor qo'shiq emas.</sub>
 

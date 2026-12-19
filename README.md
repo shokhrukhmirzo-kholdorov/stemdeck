@@ -9,7 +9,7 @@ No server, no upload, no account. Free and open source (MIT).
 
 **Try it:** https://shokhrukhmirzo-kholdorov.github.io/stemdeck/
 
-![StemDeck demo: a song is split into 6 stems, then slowed down, transposed and looped in Practice](docs/demo.gif)
+![StemDeck demo: a song is split into 6 stems, then slowed down, transposed and looped with the speed trainer in Practice, and mashed up with a second song](docs/demo.gif)
 
 <sub>The demo uses a short synthetic tune made for it, not a copyrighted song.</sub>
 

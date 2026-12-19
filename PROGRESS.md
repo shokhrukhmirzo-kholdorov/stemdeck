@@ -1,7 +1,12 @@
 # PROGRESS
 
 ## Keyingi navbat
-- Tanitish rejasi (`plans/pending/launch.md`): keyingisi Phase 27 (yangi demo GIF va push).
+- Tanitish rejasi (`plans/pending/launch.md`): keyingisi Phase 28 (lokal `launch/` papkada e'lon matnlari).
+
+## 2026-12-19 (Phase 27, yangi demo GIF)
+- `scripts/make-demo-gif.mjs`: Studio, Practice (tempo, ton, loop, metronom, tezlik trenajori) va Mashup (A Studio'dan, B kutubxonadan, timeline, ijro). Loop chizishdan oldin `loop-bar` ko'rinishga suriladi: avval loop umuman belgilanmagan ekan.
+- `docs/demo.gif`: 60 kadr, 1.31 MB. README (en/uz/ru) izohlari yangilandi.
+- Tekshiruv: typecheck, build, kadrlar ko'z bilan tekshirildi.
 
 ## 2026-12-19 (Phase 26, ijtimoiy preview)
 - `scripts/make-og.mjs`: Playwright HTML kartadan `public/og.png` (1280x640, 218 KB) yasaydi: nom, shior, 4 ta belgi va Studio ranglaridagi 6 ta stem qatori. Audio va model kerak emas.

@@ -1,4 +1,5 @@
-// Records docs/demo.gif: a synthetic tune is split in the Studio, then slowed and looped in Practice.
+// Records docs/demo.gif: a synthetic tune is split in the Studio, slowed and looped in Practice
+// (with the metronome and speed trainer), then mashed up in Mashup.
 // Needs the local model (spike/public/models/htdemucs_6s.onnx) and a build: npm run build && node scripts/make-demo-gif.mjs
 import { createReadStream, existsSync, statSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -115,6 +116,8 @@ for (const v of ['-1', '-2']) {
   await shot(350)
 }
 await page.getByRole('button', { name: /play/i }).first().click()
+await page.getByTestId('loop-bar').scrollIntoViewIfNeeded()
+await page.waitForTimeout(200)
 const bar = await page.getByTestId('loop-bar').boundingBox()
 const y = bar.y + bar.height / 2
 await page.mouse.move(bar.x + bar.width * 0.3, y)
@@ -124,11 +127,57 @@ for (let k = 1; k <= 5; k++) {
   await shot(160)
 }
 await page.mouse.up()
+await page.getByTestId('loop-range').waitFor()
 for (let k = 0; k < 8; k++) {
   await page.waitForTimeout(250)
   await shot(250)
 }
+await hold(1200)
+
+// Metronome and speed trainer (the trainer needs the loop set above).
+const metronome = page.getByTestId('metronome-toggle')
+await metronome.scrollIntoViewIfNeeded()
+if (await metronome.isEnabled()) {
+  await metronome.click()
+  await shot(700)
+}
+await page.getByTestId('trainer').scrollIntoViewIfNeeded()
+await page.waitForTimeout(200)
+await shot(600)
+for (const [key, v] of [['start', '70'], ['step', '10'], ['max', '100'], ['everyN', '1']]) {
+  await page.getByTestId(`trainer-${key}`).fill(v)
+  await shot(300)
+}
+await page.getByTestId('trainer-toggle').click()
+for (let k = 0; k < 10; k++) {
+  await page.waitForTimeout(400)
+  await shot(300)
+}
+await hold(1200)
+await page.getByRole('button', { name: /pause/i }).first().click().catch(() => {})
+
+// Mashup: deck A from the Studio, deck B from the library.
+await page.goto('http://localhost:4173/#/mashup')
+await page.getByTestId('slot-a').waitFor()
+await page.waitForTimeout(300)
+await hold(1200)
+await page.getByTestId('slot-a').getByRole('button', { name: /studio/i }).click()
+await shot(500)
+const lib = page.getByTestId('library-b')
+await lib.selectOption({ index: 1 })
+await page.getByTestId('mashup-controls').waitFor({ timeout: 30_000 })
+await page.getByTestId('timeline').waitFor({ timeout: 30_000 })
+await page.waitForTimeout(500)
 await hold(1500)
+await page.getByTestId('timeline').scrollIntoViewIfNeeded()
+await page.waitForTimeout(200)
+await hold(1200)
+await page.getByTestId('mashup-controls').getByRole('button', { name: /play/i }).first().click()
+for (let k = 0; k < 6; k++) {
+  await page.waitForTimeout(350)
+  await shot(300)
+}
+await hold(2000)
 
 await browser.close()
 await new Promise((done) => site.httpServer.close(done))
