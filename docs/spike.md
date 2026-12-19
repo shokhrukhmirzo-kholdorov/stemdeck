@@ -90,3 +90,27 @@ Tezlanish 3.8×, qotib qolish yo'q. Chegara (≥2×) bajarildi.
 
 ## Qaror
 `numThreads = crossOriginIsolated ? min(hardwareConcurrency, 8) : 1`. WebGPU yo'li o'zgarmadi.
+
+# Phase 21: mikrofon va kechikish (v0.6)
+
+## Savol
+Brauzerda mikrofondan xom PCM'ni ilova soatiga aniq bog'lab yozib olsa bo'ladimi va yozuvni qo'shiq bilan moslash uchun chiqish→kirish kechikishini barqaror o'lchash mumkinmi?
+
+## Yondashuv
+- `audio/recorder`: AudioWorklet (manbasi Blob URL'dan, bundler talab qilinmaydi) kirishni monoga yig'ib, 4096 freymlik bo'laklarni birinchi namunaning `currentFrame` qiymati bilan yuboradi. Take'ning `startTime` = `firstFrame / sampleRate`, ya'ni AudioContext soati. `getUserMedia` da echoCancellation, noiseSuppression va autoGainControl o'chiq. Xatolar `denied`, `missing`, `unsupported` turlariga ajratiladi.
+- `audio/latency`: ma'lum vaqtlarda 1760 Hz chertkilar chalinadi va yozib olinadi. Har chertki uchun oyna [chertki, +0.5 s], shovqin darajasi chertkidan oldingi 50 ms, boshlanish nuqtasi shovqin + 0.3 × (cho'qqi − shovqin) chegarasini birinchi kesib o'tgan joy. Natija kechikishlar medianasi; 3 tadan kam chertki topilsa natija yo'q.
+
+## O'lchov
+| Sinov | Natija |
+| --- | --- |
+| Sintetik (vitest): 0, 12, 87, 210 ms kechikish | ±1 ms ichida topildi; bitta yo'qolgan chertki va past ovozli mikrofon ham ishlaydi |
+| Soxta mikrofon (Chrome, Playwright), 1.5 s yozuv | `startTime` va davomiylik ilova soatiga mos |
+| Ichki loopback: chertkilar → DelayNode 50 ms → MediaStream → yozuvchi, 3 marta | 71.0 / 71.0 / 71.0 ms, tarqoqlik 0 ms |
+
+Loopback'dagi ortiqcha ~21 ms MediaStream o'tishiga to'g'ri keladi. Zanjirning o'zi barqaror (±10 ms mezoni bajarildi).
+
+## Ochiq qolgan
+Haqiqiy karnay→mikrofon o'lchovi (ovoz baland chalinadi, foydalanuvchi mikrofoni kerak) avtomatik sinovda qilinmadi; uni foydalanuvchi qurilmasida kalibrlash tugmasi bajaradi. Headless brauzerdagi `baseLatency + outputLatency` qiymatlari ma'nosiz, shuning uchun ular faqat zaxira taxmin sifatida ishlatiladi.
+
+## Qaror
+Phase 22: yozuvdan oldin ixtiyoriy kalibrlash (`calibrate`, 4 chertki), natija bo'lmasa `reportedLatency` taxmini, ustiga qo'lda surish slayderi (3-qaror bo'yicha). Quloqchin bilan ishlash tavsiya qilinadi.

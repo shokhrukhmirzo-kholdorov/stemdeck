@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.6 rejasi tasdiqlandi: `plans/pending/v0.6.md` (mikrofon yozuvi, tezlik trenajori, v0.6.0 relizi). Keyingisi: Phase 21, mikrofon va kechikish spike'i.
+- Phase 22: Practice'da yozib olish (`RecordPanel`, kechikish tuzatilgan ijro, eksportga qo'shish).
+
+## 2026-12-19 (Phase 21, mikrofon va kechikish spike)
+- `audio/recorder`: AudioWorklet orqali xom mono PCM, bo'laklar AudioContext soatiga (`currentFrame`) bog'langan; `openMic` ovoz ishlovlarisiz, xatolar `denied`/`missing`/`unsupported`.
+- `audio/latency`: chertkilar bo'yicha kechikishni o'lchash (mediana, shovqin chegarasi), `calibrate`, `reportedLatency`. 6 ta test.
+- `e2e/recorder.spec.ts`: soxta mikrofon yozuvi va ichki loopback (50 ms + MediaStream) 3 marta 71.0 ms, tarqoqlik 0. Haqiqiy karnay→mikrofon o'lchovi foydalanuvchi qurilmasida qoladi; qaror: kalibrlash + qo'lda surish. Natija `docs/spike.md` da.
+- Tekshiruv: typecheck, vitest 95/95, build, Playwright 10/10.
 
 ## 2026-12-19 (Phase 20, v0.5.0)
 - README (en/uz/ru): kutubxona (ma'lumot faqat brauzerda), metronom va count-in, WASM 8 oqimgacha.
