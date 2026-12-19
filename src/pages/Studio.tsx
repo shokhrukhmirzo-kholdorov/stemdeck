@@ -6,16 +6,28 @@ import { StemPlayer, toAudioBuffers } from '../audio/player'
 import { Progress } from '../components/Progress'
 import { DropZone } from '../components/studio/DropZone'
 import { ExportMenu } from '../components/studio/ExportMenu'
+import { Library } from '../components/studio/Library'
 import { StemRow } from '../components/studio/StemRow'
 import { Transport } from '../components/studio/Transport'
 import { STEMS } from '../engine/constants'
 import { decodeFile } from '../engine/decode'
+import { library, LibraryError, opfsSupported, type SongMeta } from '../engine/library'
 import { isModelCached } from '../engine/model-cache'
-import { separate } from '../engine/separator'
+import { separate, type Stems } from '../engine/separator'
 import { encodeWav } from '../engine/wav'
 import { useSessionStore } from '../store/useSessionStore'
 
 const MAX_SECONDS = 20 * 60
+
+type Saved = 'saving' | 'saved' | 'quota' | 'failed' | null
+
+let persistAsked = false
+/** Asks once per page load that the browser keep the library when space runs low. */
+function askPersist() {
+  if (persistAsked) return
+  persistAsked = true
+  void navigator.storage?.persist?.().catch(() => false)
+}
 
 type Phase = 'decode' | 'download' | 'init' | 'separate'
 type Status =
@@ -31,6 +43,10 @@ export default function Studio() {
   const [elapsed, setElapsed] = useState(0)
   const [took, setTook] = useState<number | null>(null)
   const abort = useRef<AbortController | null>(null)
+  const [saved, setSaved] = useState<Saved>(null)
+  const [libVersion, setLibVersion] = useState(0)
+  const [opening, setOpening] = useState<string | null>(null)
+  const [openError, setOpenError] = useState<string | null>(null)
 
   const player = useRef<StemPlayer | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -132,6 +148,8 @@ export default function Studio() {
     clear()
     setTook(null)
     setBackend(null)
+    setSaved(null)
+    setOpenError(null)
     const started = performance.now()
     setStatus({ kind: 'working', phase: 'decode', done: 0, total: 1 })
     try {
@@ -150,6 +168,7 @@ export default function Studio() {
       setTook((performance.now() - started) / 1000)
       setCached(true)
       setStatus({ kind: 'idle' })
+      void save(file.name, result, audio.sampleRate)
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         setStatus({ kind: 'idle', note: 'cancelled' })
@@ -161,9 +180,41 @@ export default function Studio() {
     }
   }
 
+  const save = async (name: string, result: Stems, rate: number) => {
+    if (!opfsSupported()) return
+    setSaved('saving')
+    try {
+      await library.save(name, result, rate)
+      askPersist()
+      setSaved('saved')
+    } catch (err) {
+      setSaved(err instanceof LibraryError && err.code === 'quota' ? 'quota' : 'failed')
+    }
+    setLibVersion((v) => v + 1)
+  }
+
+  const open = async (meta: SongMeta) => {
+    setOpening(meta.id)
+    setOpenError(null)
+    try {
+      const song = await library.load(meta.id)
+      setResult(song.meta.name, song.stems, song.meta.sampleRate)
+      setTook(null)
+      setBackend(null)
+      setSaved(null)
+      setStatus({ kind: 'idle' })
+    } catch (err) {
+      setOpenError(err instanceof Error ? err.message : String(err))
+      setLibVersion((v) => v + 1)
+    } finally {
+      setOpening(null)
+    }
+  }
+
   const reset = () => {
     clear()
     setTook(null)
+    setSaved(null)
     setStatus({ kind: 'idle' })
   }
 
@@ -192,6 +243,11 @@ export default function Studio() {
               {t(status.note === 'tooLong' ? 'studio.tooLong' : 'studio.cancelled')}
             </p>
           )}
+          {openError && (
+            <p role="alert" className="mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
+              {t('library.openError', { message: openError })}
+            </p>
+          )}
           {status.error && (
             <p role="alert" className="mt-6 rounded-lg bg-red-50 p-3 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300">
               {t('studio.error', { message: status.error })}
@@ -201,6 +257,7 @@ export default function Studio() {
             onFile={(f) => void onFile(f)}
             note={cached === null ? undefined : t(cached ? 'studio.cached' : 'studio.firstRun')}
           />
+          <Library version={libVersion} opening={opening} onOpen={(m) => void open(m)} />
         </>
       )}
 
@@ -212,6 +269,11 @@ export default function Studio() {
               <p className="text-xs text-slate-500">
                 {took !== null && t('studio.done', { time: formatTime(took) })}
                 {backend && ` · ${t(`studio.backend.${backend}`)}`}
+                {(saved === 'saving' || saved === 'saved') && (
+                  <span data-testid="saved-note">
+                    {`${took !== null || backend ? ' · ' : ''}${t(saved === 'saved' ? 'library.saved' : 'library.saving')}`}
+                  </span>
+                )}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -225,6 +287,11 @@ export default function Studio() {
               </button>
             </div>
           </div>
+          {(saved === 'quota' || saved === 'failed') && (
+            <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+              {t(saved === 'quota' ? 'library.quota' : 'library.saveFailed')}
+            </p>
+          )}
           <Transport playing={playing} position={position} duration={duration} onToggle={toggle} onSeek={seek} />
           {(() => {
             const g = effectiveGains(mix)

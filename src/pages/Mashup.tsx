@@ -23,9 +23,11 @@ import { Progress } from '../components/Progress'
 import { DeckPanel, type DeckMix } from '../components/mashup/DeckPanel'
 import { Slot } from '../components/mashup/Slot'
 import { Timeline } from '../components/mashup/Timeline'
+import { useLibrarySongs } from '../components/studio/Library'
 import { Transport } from '../components/studio/Transport'
 import { SAMPLE_RATE, STEMS, type StemName } from '../engine/constants'
 import { decodeFile } from '../engine/decode'
+import { library } from '../engine/library'
 import { separate, type Stems } from '../engine/separator'
 import { encodeWav } from '../engine/wav'
 import { useMashupStore, type Song } from '../store/useMashupStore'
@@ -139,6 +141,25 @@ export default function Mashup() {
     },
     [setSong],
   )
+
+  const { songs: saved } = useLibrarySongs()
+  const librarySongs = useMemo(
+    () => saved.filter((s) => s.sampleRate === SAMPLE_RATE && s.duration <= MAX_SECONDS),
+    [saved],
+  )
+
+  const takeLibrary = async (deck: Deck, id: string) => {
+    setNote(null)
+    setError(null)
+    setAnalysing(deck)
+    try {
+      const song = await library.load(id)
+      await load(deck, song.meta.name, song.stems)
+    } catch (e) {
+      setAnalysing(null)
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
 
   const onFile = async (deck: Deck, file: File) => {
     abort.current?.abort()
@@ -359,6 +380,8 @@ export default function Mashup() {
       canTakeStudio={studio.stems !== null && studio.sampleRate === SAMPLE_RATE}
       onFile={(f) => void onFile(deck, f)}
       onTakeStudio={() => studio.stems && void load(deck, studio.fileName, studio.stems)}
+      librarySongs={librarySongs}
+      onTakeLibrary={(id) => void takeLibrary(deck, id)}
       onClear={() => setSong(deck, null)}
       onBpm={(bpm) => {
         const song = deck === 'a' ? a : b

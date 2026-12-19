@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 18: kutubxona interfeysi). Tasdiq kutilmoqda.
+- v0.5 rejasi: `plans/pending/v0.5.md` (Phase 19: metronom va count-in). Tasdiq kutilmoqda.
+
+## 2026-12-19 (Phase 18, kutubxona interfeysi)
+- Studio: ajratish tugashi bilan qo'shiq avtomatik kutubxonaga saqlanadi ("Saqlanmoqda…" → "Kutubxonada saqlandi"); joy yetmasa yoki yozish xatosida sariq ogohlantirish, sessiya buzilmaydi. Birinchi saqlashda `navigator.storage.persist()` bir marta so'raladi.
+- `components/studio/Library`: bo'sh holatda DropZone ostida ro'yxat (nom, davomiylik, hajm), egallangan joy; "Ochish" qo'shiqni qayta ajratmasdan sessiyaga yuklaydi (Practice ham ishlaydi), "O'chirish" tasdiq bilan.
+- Mashup: bo'sh slotda "Kutubxonadan ochish…" tanlovi (faqat 44.1 kHz va ≤ 8 daqiqa qo'shiqlar), Studio'dan olish bilan bir xil yo'ldan yuklanadi.
+- i18n: `library` bo'limi va `mashup.fromLibrary` (en/uz/ru). E2E: kutubxonadan Studio, Practice va Mashup'da ochish, o'chirish. Vitest 80/80, Playwright 8/8, build xatosiz.
 
 ## 2026-12-19 (Phase 17, kutubxona saqlash qatlami)
 - `engine/pcm16`: Float32 ↔ Int16 (wav.ts bilan bir xil xaritalash, kesish, NaN → 0), stereo planar kodlash; noto'g'ri hajm rad etiladi. Qaytish xatosi ≤ 1/32768.

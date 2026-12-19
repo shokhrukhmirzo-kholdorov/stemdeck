@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { keyName } from '../../audio/analysis'
 import type { Deck } from '../../audio/mashup'
 import type { Song } from '../../store/useMashupStore'
+import type { SongMeta } from '../../engine/library'
 import { DropZone } from '../studio/DropZone'
 
 interface Props {
@@ -12,14 +13,29 @@ interface Props {
   /** True while the other slot is busy: one separation at a time. */
   locked: boolean
   canTakeStudio: boolean
+  /** Saved songs this slot can open: already separated, so no wait. */
+  librarySongs: SongMeta[]
   onFile: (f: File) => void
   onTakeStudio: () => void
+  onTakeLibrary: (id: string) => void
   onClear: () => void
   onBpm: (bpm: number) => void
 }
 
 /** One mashup deck's song: a drop zone when empty, the song's tempo and key when loaded. */
-export function Slot({ deck, song, busy, locked, canTakeStudio, onFile, onTakeStudio, onClear, onBpm }: Props) {
+export function Slot({
+  deck,
+  song,
+  busy,
+  locked,
+  canTakeStudio,
+  librarySongs,
+  onFile,
+  onTakeStudio,
+  onTakeLibrary,
+  onClear,
+  onBpm,
+}: Props) {
   const { t } = useTranslation()
   const title = t(deck === 'a' ? 'mashup.slotA' : 'mashup.slotB')
 
@@ -75,6 +91,22 @@ export function Slot({ deck, song, busy, locked, canTakeStudio, onFile, onTakeSt
             >
               {t('mashup.fromStudio')}
             </button>
+          )}
+          {librarySongs.length > 0 && (
+            <select
+              data-testid={`library-${deck}`}
+              aria-label={t('mashup.fromLibrary')}
+              value=""
+              onChange={(e) => e.target.value && onTakeLibrary(e.target.value)}
+              className="mt-3 block w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
+            >
+              <option value="">{t('mashup.fromLibrary')}</option>
+              {librarySongs.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
+                </option>
+              ))}
+            </select>
           )}
         </>
       )}
