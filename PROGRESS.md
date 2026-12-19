@@ -1,7 +1,13 @@
 # PROGRESS
 
 ## Keyingi navbat
-- v0.4 (`plans/pending/v0.4.md`): Phase 14, mix retseptlari (tayyorlari + o'z mixini localStorage'da saqlash). Keyin demo GIF va v0.4.0 (15).
+- v0.4 (`plans/pending/v0.4.md`): Phase 15, README (3 til), versiya 0.4.0, rejani arxivlash, tag va GitHub Release.
+
+## 2026-12-19 (Phase 14, mix retseptlari)
+- `audio/recipes`: tayyor retseptlar (Karaoke, Akapella, Barabansiz, Bassiz, Faqat ritm) faqat o'chirishni o'zgartiradi, balandlik saqlanadi. `applyRecipe`, `matchesRecipe` (solo ham hisobga olinadi), `recipeFromMix`; localStorage (`stemdeck.recipes`) try/catch va tekshiruv bilan, buzilgan yozuvlar tashlanadi. 9 ta test.
+- Practice: `Recipes` paneli LoopBar ostida; faol retsept `aria-pressed` bilan belgilanadi, "Joriy mixni saqlash" maydoni va o'chirish tugmasi. Tempo, ton va preset tegilmaydi. Store'ga `setMix` qo'shildi.
+- i18n: `recipes` bloki (en/uz/ru).
+- Tekshiruv: typecheck, vitest 69/69, build, Playwright 6/6 (Karaoke bir bosishda yoqiladi; saqlangan retsept ro'yxatda va localStorage'da; loop sudrashdan oldin lenta ko'rinishga aylantiriladi).
 
 ## 2026-12-19 (Phase 13, avtomatik bo'laklar)
 - `audio/structure`: 4 taktli bloklar, xroma + energiya belgilari, o'z-o'ziga o'xshashlik matritsasi va shaxmat yadroli yangilik egri chizig'i; o'xshash bloklar bir harfga guruhlanadi, turi (intro/verse/chorus/bridge/outro) evristika bilan. `detectSections(stems, grid)`; 5 ta test.

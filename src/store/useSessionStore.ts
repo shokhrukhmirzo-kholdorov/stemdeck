@@ -12,6 +12,7 @@ interface SessionState {
   setResult: (fileName: string, stems: Stems, sampleRate: number) => void
   clear: () => void
   setStem: (stem: StemName, patch: Partial<StemMix>) => void
+  setMix: (mix: MixState) => void
 }
 
 export const useSessionStore = create<SessionState>((set) => ({
@@ -22,4 +23,5 @@ export const useSessionStore = create<SessionState>((set) => ({
   setResult: (fileName, stems, sampleRate) => set({ fileName, stems, sampleRate, mix: defaultMix() }),
   clear: () => set({ fileName: '', stems: null, mix: defaultMix() }),
   setStem: (stem, patch) => set((s) => ({ mix: { ...s.mix, [stem]: { ...s.mix[stem], ...patch } } })),
+  setMix: (mix) => set({ mix }),
 }))

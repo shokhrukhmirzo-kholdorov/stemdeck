@@ -111,6 +111,16 @@ export const en = {
     none: 'Choose…',
     kind: { intro: 'Intro', verse: 'Verse', chorus: 'Chorus', bridge: 'Bridge', outro: 'Outro' },
   },
+  recipes: {
+    title: 'Mix recipes',
+    hint: 'Changes mutes and volumes only; tempo and pitch stay.',
+    builtin: { karaoke: 'Karaoke', acapella: 'A cappella', noDrums: 'No drums', noBass: 'No bass', rhythm: 'Rhythm only' },
+    name: 'Recipe name',
+    namePlaceholder: 'Name for the current mix',
+    save: 'Save current mix',
+    delete: 'Delete recipe {{name}}',
+    storageError: 'The browser refused to store recipes; they will be lost on reload.',
+  },
   about: {
     title: 'About StemDeck',
     p1: 'StemDeck splits music into drums, bass, vocals, guitar, piano and other with the open HTDemucs model, running fully in your browser with WebGPU.',

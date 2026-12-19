@@ -113,6 +113,16 @@ export const uz: Dict = {
     none: 'Tanlang…',
     kind: { intro: 'Kirish', verse: 'Kuplet', chorus: 'Naqarot', bridge: 'Ko‘prik', outro: 'Yakun' },
   },
+  recipes: {
+    title: 'Mix retseptlari',
+    hint: 'Faqat o‘chirish va balandlikni o‘zgartiradi; tempo va ton qoladi.',
+    builtin: { karaoke: 'Karaoke', acapella: 'Akapella', noDrums: 'Barabansiz', noBass: 'Bassiz', rhythm: 'Faqat ritm' },
+    name: 'Retsept nomi',
+    namePlaceholder: 'Joriy mix uchun nom',
+    save: 'Joriy mixni saqlash',
+    delete: '{{name}} retseptini o‘chirish',
+    storageError: 'Brauzer retseptlarni saqlashga ruxsat bermadi; qayta yuklanganda yo‘qoladi.',
+  },
   about: {
     title: 'StemDeck haqida',
     p1: 'StemDeck musiqani ochiq HTDemucs modeli yordamida baraban, bas, vokal, gitara, pianino va boshqa qismlarga ajratadi. Hisob-kitob WebGPU orqali to‘liq brauzeringizda bajariladi.',

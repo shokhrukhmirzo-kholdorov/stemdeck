@@ -64,6 +64,21 @@ test('a dropped file is split into six playable stems', async ({ page }) => {
     await expect(labels.first()).toHaveAttribute('aria-pressed', 'true')
   }
 
+  // Recipes: a built-in one applies in one click; a saved one lands in localStorage.
+  await page.getByTestId('recipe-karaoke').click()
+  await expect(page.getByTestId('recipe-karaoke')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('recipe-name').fill('No vocals')
+  await page.getByTestId('recipe-save').click()
+  const mine = page.getByTestId('recipes-mine').getByRole('button', { name: 'No vocals', exact: true })
+  await expect(mine).toHaveAttribute('aria-pressed', 'true')
+  await page.getByTestId('recipe-acapella').click()
+  await expect(page.getByTestId('recipe-karaoke')).toHaveAttribute('aria-pressed', 'false')
+  await expect(mine).toHaveAttribute('aria-pressed', 'false')
+  const stored = await page.evaluate(() => localStorage.getItem('stemdeck.recipes'))
+  expect(JSON.parse(stored ?? '[]')).toEqual([expect.objectContaining({ name: 'No vocals' })])
+  await mine.click()
+
+  await page.getByTestId('loop-bar').scrollIntoViewIfNeeded()
   const bar = (await page.getByTestId('loop-bar').boundingBox())!
   await page.mouse.move(bar.x + bar.width * 0.3, bar.y + bar.height / 2)
   await page.mouse.down()

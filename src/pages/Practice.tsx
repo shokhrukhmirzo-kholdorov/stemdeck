@@ -7,8 +7,10 @@ import { effectiveGains } from '../audio/mix'
 import { renderPractice } from '../audio/practice-export'
 import { StretchPlayer, type Loop } from '../audio/stretch'
 import { detectSections, type Section } from '../audio/structure'
+import { applyRecipe, type Recipe } from '../audio/recipes'
 import { LoopBar } from '../components/practice/LoopBar'
 import { Presets } from '../components/practice/Presets'
+import { Recipes } from '../components/practice/Recipes'
 import { SectionLabels } from '../components/practice/SectionLabels'
 import { TempoPitch } from '../components/practice/TempoPitch'
 import { StemRow } from '../components/studio/StemRow'
@@ -23,7 +25,7 @@ type Status = { kind: 'loading' } | { kind: 'ready' } | { kind: 'error'; message
 
 export default function Practice() {
   const { t } = useTranslation()
-  const { fileName, stems, mix, setStem } = useSessionStore()
+  const { fileName, stems, mix, setStem, setMix } = useSessionStore()
   const [status, setStatus] = useState<Status>({ kind: 'loading' })
 
   const player = useRef<StretchPlayer | null>(null)
@@ -185,6 +187,8 @@ export default function Practice() {
     changeReverb(p.reverb)
   }
 
+  const applyMixRecipe = (r: Recipe) => setMix(applyRecipe(mix, r, STEMS))
+
   const exportWav = async () => {
     if (!stems) return
     setExporting(true)
@@ -274,6 +278,7 @@ export default function Practice() {
             onSetA={setA}
             onSetB={setB}
           />
+          <Recipes mix={mix} onApply={applyMixRecipe} />
           {(() => {
             const g = effectiveGains(mix)
             return STEMS.map((s) => (
