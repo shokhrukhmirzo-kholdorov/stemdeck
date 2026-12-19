@@ -130,8 +130,8 @@ Hozircha **tuman** (fog): bu bosqich boshlanganda alohida tadqiq qilinadi. Hozir
 | Bosqich | Holat |
 | --- | --- |
 | 0 Spike | bajarildi (docs/spike.md) |
-| 1 Skelet | jarayonda |
-| 2 Dvigatel | kutilmoqda |
+| 1 Skelet | 1.1 bajarildi; 1.2 (GitHub repo + push) foydalanuvchini kutmoqda |
+| 2 Dvigatel | bajarildi (birlik testlari; worker e2e Phase 3 da) |
 | 3 Studio | kutilmoqda |
 | 4 Practice | kutilmoqda |
 | 5 Reliz v0.1 | kutilmoqda |
